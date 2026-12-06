@@ -14,13 +14,9 @@
 
 - Close the game. Only Windows x64 executable **1.0.0.15609011** is supported.
 - Download and extract the complete release ZIP to a separate folder.
-- Preserve your game's **original** `steam_api64.dll` before installing the mod.
-  The package does not include proprietary Steam/GOG DLLs.
-- Run the package's `Install.ps1` with your game directory and `-Edition Steam`
-  (or `GOG`). It preserves and verifies the original backend before replacement.
+- Run the package's `Install.ps1` with your game directory and `-Edition Steam` (or `GOG`).  It preserves and verifies the original steam_api64.dll before replacement.
 - Follow the [installation, upgrade, rollback, and troubleshooting guide](docs/INSTALL.md).
-  Do not simply overwrite the original DLL. If v1.0.0 already replaced it,
-  recover it from a backup or your storefront's Verify/Repair first.
+  Do not simply overwrite the original DLL. If v1.0.0 already replaced it, recover it from a backup or your storefront's Verify/Repair first.
 
 ## Build and package
 
