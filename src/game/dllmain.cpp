@@ -12,6 +12,7 @@
 #include "RawInput.h"
 #include "MouseCameraState.h"
 #include "Settings.h"
+#include "RedBrickHooks.h"
 #include "ini.h"
 
 #include <fstream>
@@ -1056,6 +1057,7 @@ namespace
 				std::abort();
 			}
 			minHookInitialized = false;
+			lcu_red_bricks::ReleaseHooks();
 		}
 		if (originalProxy.handle)
 		{
@@ -1153,7 +1155,7 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD reason, LPVOID reserved)
 			if (!IsSupportedExecutable())
 			{
 				lcu_proxy::ReportFailure(modDirectory, { L"host executable", ERROR_REVISION_MISMATCH, {} },
-					L"Camera/input/window hooks disabled: only executable 1.0.0.15609011 is supported.");
+				L"Game hooks disabled: only executable 1.0.0.15609011 is supported.");
 				return TRUE;
 			}
 
@@ -1202,8 +1204,11 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD reason, LPVOID reserved)
 				{
 					status = MH_CreateHook(wndProcFP, &WndProc, reinterpret_cast<LPVOID*>(&fpWndProc));
 				}
-				// Create both first. A failure cannot leave one enabled hook
-				// pointing into a DLL whose initialization subsequently fails.
+				if (status == MH_OK)
+				{
+					status = lcu_red_bricks::PrepareHooks(moduleBase, modDirectory);
+				}
+				// Create every hook before enabling any. Roll back on partial initialization.
 				if (status == MH_OK)
 				{
 					status = MH_EnableHook(cameraUpdateFP);
@@ -1212,6 +1217,10 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD reason, LPVOID reserved)
 				{
 					status = MH_EnableHook(wndProcFP);
 				}
+				if (status == MH_OK)
+				{
+					status = lcu_red_bricks::EnableHooks();
+				}
 			}
 			if (status != MH_OK)
 			{
@@ -1219,7 +1228,7 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD reason, LPVOID reserved)
 				const std::string hookError = MH_StatusToString(status);
 				lcu_proxy::ReportFailure(modDirectory,
 					{ L"MinHook startup", ERROR_DLL_INIT_FAILED, hookError },
-					L"Cannot install camera/window hooks; rolling back partial initialization.");
+					L"Cannot install game hooks; rolling back partial initialization.");
 				return FALSE;
 			}
 			modInitialized = true;

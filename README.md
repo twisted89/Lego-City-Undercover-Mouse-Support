@@ -8,6 +8,7 @@
 - Mouse sensitivity can be adjusted.
 - Toggle mouse support on/off
 - Toggle fullscreen / windowed mode.
+- Remember all 40 Red Brick extras separately for each save slot on the verified Steam build.
 
 ## Installation
 
@@ -36,6 +37,7 @@ a release or includes proprietary backend binaries. See the
 
 ## Usage
 
+- Toggle Red Brick extras as usual. The mod keeps each slot's On and Off choices in `lcu-red-bricks.ini` and restores them when that slot is loaded. Each extra still needs to be unlocked in the loaded save.
 - Mouse scroll adjusts camera distance (camera zoom)
 - Adjust mouse sensitivity: in-game with Home/End buttons (increase/decrease sensitivity by `0.001`) or in the config file `lcu.ini`
 - Toggle mouse support with F8.  Rebind with `lcu.ini` with a friendly name (e.g. `HOME`), single characters (e.g. `m`), or numeric/hexadecimal virtual-key codes.

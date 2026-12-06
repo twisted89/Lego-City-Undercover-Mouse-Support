@@ -45,7 +45,13 @@
     <ClCompile Include="src\config\Settings.cpp">
       <Filter>src\config</Filter>
     </ClCompile>
+    <ClCompile Include="src\config\RedBrickPreferences.cpp">
+      <Filter>src\config</Filter>
+    </ClCompile>
     <ClCompile Include="src\game\dllmain.cpp">
+      <Filter>src\game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\game\RedBrickHooks.cpp">
       <Filter>src\game</Filter>
     </ClCompile>
     <ClCompile Include="src\steam_proxy\ProxyLoader.cpp">
@@ -76,6 +82,12 @@
     </ClInclude>
     <ClInclude Include="src\config\Settings.h">
       <Filter>src\config</Filter>
+    </ClInclude>
+    <ClInclude Include="src\config\RedBrickPreferences.h">
+      <Filter>src\config</Filter>
+    </ClInclude>
+    <ClInclude Include="src\game\RedBrickHooks.h">
+      <Filter>src\game</Filter>
     </ClInclude>
     <ClInclude Include="src\camera\Vector3.h">
       <Filter>src\camera</Filter>
@@ -142,6 +154,9 @@
       <Filter>src\tests</Filter>
     </None>
     <None Include="src\tests\SettingsTests.cpp">
+      <Filter>src\tests</Filter>
+    </None>
+    <None Include="src\tests\RedBrickPreferencesTests.cpp">
       <Filter>src\tests</Filter>
     </None>
   </ItemGroup>

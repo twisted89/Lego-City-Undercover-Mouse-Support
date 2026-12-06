@@ -167,9 +167,11 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\game\dllmain.cpp" />
+    <ClCompile Include="src\game\RedBrickHooks.cpp" />
     <ClCompile Include="src\steam_proxy\ProxyLoader.cpp" />
     <ClCompile Include="src\camera\MouseCameraState.cpp" />
     <ClCompile Include="src\config\Settings.cpp" />
+    <ClCompile Include="src\config\RedBrickPreferences.cpp" />
     <ClCompile Include="src\camera\Vector3.cpp" />
     <ClCompile Include="src\third_party\minhook\buffer.c" />
     <ClCompile Include="src\third_party\minhook\hde\hde32.c" />
@@ -190,6 +192,8 @@
     <ClInclude Include="src\third_party\minhook\trampoline.h" />
     <ClInclude Include="src\camera\MouseCameraState.h" />
     <ClInclude Include="src\config\Settings.h" />
+    <ClInclude Include="src\config\RedBrickPreferences.h" />
+    <ClInclude Include="src\game\RedBrickHooks.h" />
     <ClInclude Include="src\camera\Vector3.h" />
     <ClInclude Include="src\steam_proxy\Proxy.h" />
     <ClInclude Include="src\steam_proxy\ProxyLoader.h" />
@@ -206,6 +210,7 @@
     <None Include="src\tests\MouseCameraStateTests.cpp" />
     <None Include="src\tests\RawInputLifecycleTests.cpp" />
     <None Include="src\tests\SettingsTests.cpp" />
+    <None Include="src\tests\RedBrickPreferencesTests.cpp" />
   </ItemGroup>
   <ItemDefinitionGroup Condition="'$(Platform)'=='x64'">
     <ClCompile>
