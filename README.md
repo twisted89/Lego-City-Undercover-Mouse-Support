@@ -8,7 +8,7 @@
 - Mouse sensitivity can be adjusted.
 - Toggle mouse support on/off
 - Toggle fullscreen / windowed mode.
-- Remember all 40 Red Brick extras separately for each save slot on the verified Steam build.
+- Remember the state of Red Brick extras (no more setting them every game!)
 
 ## Installation
 
