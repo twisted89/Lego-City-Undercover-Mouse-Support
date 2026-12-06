@@ -608,7 +608,9 @@ void __fastcall UpdateCamDetour(__int64 a1, float* camPos, float* playerPos , fl
 	lastCameraUpdateTick = currentTick;
 
 	auto desired = desiredState.Get();
-	if (desired.revision != lastDesiredStateRevision)
+	const bool desiredStateChanged = desired.revision != lastDesiredStateRevision;
+	const bool explicitlyReenabled = desiredStateChanged && desired.explicitlyReenabled;
+	if (desiredStateChanged)
 	{
 		lastDesiredStateRevision = desired.revision;
 		needsCameraResync = true;
@@ -655,7 +657,7 @@ void __fastcall UpdateCamDetour(__int64 a1, float* camPos, float* playerPos , fl
 			desired, lastDesiredStateRevision, true, camPos != nullptr && playerPos != nullptr);
 		if (!baseStillActive)
 		{
-			lastDesiredStateRevision = desired.revision;
+			// The next update must observe and handle this newer transition itself.
 			needsCameraResync = true;
 		}
 		else
@@ -665,7 +667,7 @@ void __fastcall UpdateCamDetour(__int64 a1, float* camPos, float* playerPos , fl
 			const bool orbitUsable = mouse_camera::RebaseOrbit(
 				camPos[0], camPos[2], playerPos[0], playerPos[2], rebasedRotation, rebasedDistance);
 			const bool modeRecovered = isFirstPerson != nullptr &&
-				cameraModeGate.RecoverAfterUpdate(*isFirstPerson != 0, orbitUsable);
+				cameraModeGate.RecoverAfterUpdate(*isFirstPerson != 0, orbitUsable, explicitlyReenabled);
 			if (!orbitUsable || !modeRecovered)
 			{
 				return;
@@ -697,7 +699,6 @@ void __fastcall UpdateCamDetour(__int64 a1, float* camPos, float* playerPos , fl
 			}
 			else
 			{
-				lastDesiredStateRevision = desired.revision;
 				needsCameraResync = true;
 				SuspendMouseCameraInput();
 			}
@@ -722,7 +723,6 @@ void __fastcall UpdateCamDetour(__int64 a1, float* camPos, float* playerPos , fl
 		desired, lastDesiredStateRevision, true, camPos != nullptr && playerPos != nullptr) && modeStillAllowed;
 	if (!stillActive)
 	{
-		lastDesiredStateRevision = desired.revision;
 		needsCameraResync = true;
 		SuspendMouseCameraInput();
 		fpUpdateCam(a1, camPos, playerPos, a4, a5, a6, a7, a8, a9);

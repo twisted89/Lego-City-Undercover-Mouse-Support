@@ -23,6 +23,80 @@ namespace
 	}
 
 	void BackendExport() {}
+
+	void __fastcall LeaveCameraPositionsUnchanged(__int64, float*, float*, float, int, int, char, char, __int64)
+	{
+	}
+
+	void __fastcall ReenableMouseDuringCameraUpdate(__int64, float*, float*, float, int, int, char, char, __int64)
+	{
+		desiredState.ToggleEnabled();
+		desiredState.ToggleEnabled();
+		fpUpdateCam = LeaveCameraPositionsUnchanged;
+	}
+
+	void CheckMouseReenableAfterRide()
+	{
+		const HWND window = CreateWindowExW(0, L"STATIC", L"Camera test", 0,
+			0, 0, 0, 0, HWND_MESSAGE, nullptr, GetModuleHandleW(nullptr), nullptr);
+		Check(window != nullptr, "the mouse test needs a valid window");
+		fpWndProc = DefWindowProcW;
+		fpUpdateCam = LeaveCameraPositionsUnchanged;
+		int gameFirstPerson = 0;
+		isFirstPerson = &gameFirstPerson;
+		initialised = true;
+		float camPos[] = { -1.0f, 1.0f, -1.0f };
+		float playerPos[] = { 0.0f, 0.0f, 0.0f };
+		const auto updateCamera = [&]
+		{
+			// The ride and re-enable happen without a loading-sized update gap.
+			lastCameraUpdateTick = GetTickCount64();
+			UpdateCamDetour(0, camPos, playerPos, 0.0f, 0, 0, 0, 0, 0);
+		};
+		WndProc(window, WM_ACTIVATE, WA_ACTIVE, 0);
+		updateCamera();
+		Check(mouseInput.accepting, "ordinary third-person gameplay should accept the mouse");
+
+		gameFirstPerson = 1;
+		updateCamera();
+		Check(!mouseInput.accepting, "a flagged camera should suspend the mouse");
+		WndProc(window, WM_ACTIVATE, WA_INACTIVE, 0);
+		WndProc(window, WM_ACTIVATE, WA_ACTIVE, 0);
+		updateCamera();
+		Check(!mouseInput.accepting, "a focus change without a gap should not bypass the camera check");
+
+		WndProc(window, WM_KEYDOWN, configSettings.mouseToggleKey, 0);
+		updateCamera();
+		Check(!mouseInput.accepting, "toggling the mouse off should keep capture suspended");
+		WndProc(window, WM_KEYDOWN, configSettings.mouseToggleKey, 0);
+		updateCamera();
+		Check(mouseInput.accepting, "explicit re-enable should recover the third-person orbit after a ride");
+		Check(gameFirstPerson == 1, "mouse recovery must leave the game-owned flag intact");
+
+		camPos[0] = playerPos[0];
+		camPos[2] = playerPos[2];
+		updateCamera();
+		Check(!mouseInput.accepting, "a genuine first-person orbit should revoke recovery");
+		WndProc(window, WM_KEYDOWN, configSettings.mouseToggleKey, 0);
+		WndProc(window, WM_KEYDOWN, configSettings.mouseToggleKey, 0);
+		updateCamera();
+		Check(!mouseInput.accepting, "explicit re-enable should leave a genuine first-person orbit alone");
+		camPos[0] = -1.0f;
+		camPos[2] = -1.0f;
+		updateCamera();
+		Check(!mouseInput.accepting, "a failed re-enable should not arm a later recovery");
+
+		gameFirstPerson = 0;
+		updateCamera();
+		Check(mouseInput.accepting, "returning to normal camera mode restores the mouse");
+		gameFirstPerson = 1;
+		fpUpdateCam = ReenableMouseDuringCameraUpdate;
+		updateCamera();
+		Check(!mouseInput.accepting, "an in-flight update cannot apply a newer re-enable");
+		updateCamera();
+		Check(mouseInput.accepting, "the next update applies the previously unhandled re-enable");
+		DestroyWindow(window);
+	}
 }
 
 namespace lcu_proxy
@@ -111,6 +185,12 @@ int main(int argc, char** argv)
 	cleanupFails = scenario == "rollback-failure" || scenario == "rollback-log-failure";
 	try
 	{
+		if (scenario == "reenable-mouse-after-ride")
+		{
+			CheckMouseReenableAfterRide();
+			std::cout << "HookStartupTests: " << scenario << " passed\n";
+			return 0;
+		}
 		Check(IsSupportedExecutable(), "test host must carry the supported-version fixture resource");
 		const bool attach = DllMain(GetModuleHandleW(nullptr), DLL_PROCESS_ATTACH, nullptr) != FALSE;
 		const bool successfulAttach = scenario == "success" || scenario == "detach-failure" ||

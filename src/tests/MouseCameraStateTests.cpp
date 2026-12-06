@@ -33,12 +33,16 @@ int main()
 	Check(!IsInitialKeyDown(0x76, 0, DefaultToggleKey), "another key does not toggle");
 
 	DesiredState hotkeyState;
+	Check(!hotkeyState.Get().explicitlyReenabled, "starting enabled does not request mouse recovery");
 	Check(ProcessToggleKey(hotkeyState, DefaultToggleKey, 0, DefaultToggleKey) == ToggleTransition::Disabled,
 		"initial toggle key-down reports the disabled transition");
 	Check(ProcessToggleKey(hotkeyState, DefaultToggleKey, 1LL << 30, DefaultToggleKey) == ToggleTransition::None,
 		"toggle key auto-repeat reports no transition");
 	Check(ProcessToggleKey(hotkeyState, DefaultToggleKey, 0, DefaultToggleKey) == ToggleTransition::Enabled,
 		"the next initial toggle key-down reports the enabled transition");
+	Check(hotkeyState.Get().explicitlyReenabled, "the re-enable edge requests mouse recovery");
+	hotkeyState.SetFocused(true);
+	Check(!hotkeyState.Get().explicitlyReenabled, "a newer focus change does not repeat the recovery request");
 
 	DesiredState desiredState;
 	auto desired = desiredState.Get();
@@ -92,6 +96,8 @@ int main()
 	startupMode.OnUpdateGap();
 	Check(!startupMode.RecoverAfterUpdate(true, true),
 		"the initial startup gap cannot bypass a first-person camera");
+	Check(!startupMode.RecoverAfterUpdate(true, true, true),
+		"manual re-enable without third-person history cannot bypass a first-person camera");
 
 	CameraModeGate cameraMode;
 	Check(cameraMode.AllowsCamera(false, true), "game-reported third-person mode records a recoverable camera");

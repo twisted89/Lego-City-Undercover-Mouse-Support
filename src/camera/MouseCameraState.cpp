@@ -9,7 +9,8 @@ namespace mouse_camera
 	{
 		constexpr std::uint64_t EnabledMask = 1;
 		constexpr std::uint64_t FocusedMask = 2;
-		constexpr std::uint64_t StateMask = EnabledMask | FocusedMask;
+		constexpr std::uint64_t ExplicitlyReenabledMask = 4;
+		constexpr std::uint64_t StateMask = EnabledMask | FocusedMask | ExplicitlyReenabledMask;
 		constexpr std::uint64_t RevisionIncrement = StateMask + 1;
 	}
 
@@ -23,8 +24,9 @@ namespace mouse_camera
 		auto current = state.load(std::memory_order_acquire);
 		for (;;)
 		{
+			const auto enabled = (current ^ EnabledMask) & EnabledMask;
 			const auto desired = ((current & ~StateMask) + RevisionIncrement) |
-				((current ^ EnabledMask) & StateMask);
+				(current & FocusedMask) | enabled | (enabled ? ExplicitlyReenabledMask : 0);
 			if (state.compare_exchange_weak(current, desired, std::memory_order_acq_rel, std::memory_order_acquire))
 			{
 				return (desired & EnabledMask) != 0;
@@ -57,7 +59,8 @@ namespace mouse_camera
 		return {
 			(current & EnabledMask) != 0,
 			(current & FocusedMask) != 0,
-			current / RevisionIncrement
+			current / RevisionIncrement,
+			(current & ExplicitlyReenabledMask) != 0
 		};
 	}
 
@@ -174,14 +177,14 @@ namespace mouse_camera
 		return true;
 	}
 
-	bool CameraModeGate::RecoverAfterUpdate(bool reportedFirstPerson, bool orbitUsable)
+	bool CameraModeGate::RecoverAfterUpdate(bool reportedFirstPerson, bool orbitUsable, bool explicitlyReenabled)
 	{
 		if (!reportedFirstPerson)
 		{
 			return AllowsCamera(false, orbitUsable);
 		}
 
-		if (recoveryPending && orbitUsable)
+		if (orbitUsable && (recoveryPending || (explicitlyReenabled && thirdPersonObserved)))
 		{
 			// This override affects only the mod's gate. Leaving the game flag untouched
 			// avoids interfering with scripts that legitimately own camera mode.

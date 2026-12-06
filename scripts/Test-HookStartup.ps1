@@ -11,7 +11,7 @@ if ($LASTEXITCODE) { throw 'Cannot build hook startup tests.' }
 Push-Location $root
 try
 {
-	$scenarios = @('success','init-failure','already-initialized','create-first-failure','create-second-failure','enable-first-failure','enable-second-failure','startup-log-failure','termination-detach','rollback-failure','rollback-log-failure','detach-failure')
+	$scenarios = @('success','init-failure','already-initialized','create-first-failure','create-second-failure','enable-first-failure','enable-second-failure','startup-log-failure','termination-detach','rollback-failure','rollback-log-failure','detach-failure','reenable-mouse-after-ride')
 	$failures = @()
 	foreach ($scenario in $scenarios)
 	{
