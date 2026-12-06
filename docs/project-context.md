@@ -6,8 +6,7 @@ game. It is a maintained fork of
 distributed under [GPL-3.0](../LICENSE).
 
 Only executable version **1.0.0.15609011**, running as an x64 process, is
-supported. The project uses a Visual Studio solution and MSVC; CMake is not part
-of the current build.
+supported. Build the Visual Studio C++ project with MSVC.
 
 This overview describes the project as of November 21, 2026. Use the checked-out
 source and tests to resolve differences with older investigation notes.
@@ -138,7 +137,7 @@ Use `-Version` with a new version when creating another package. For a
 DLL-only rebuild from Developer PowerShell:
 
 ```powershell
-msbuild LegoCitiesUndercoverPlus.sln /t:Rebuild /p:Configuration=Release /p:Platform=x64
+msbuild lcu_mouse.vcxproj /t:Rebuild /p:Configuration=Release /p:Platform=x64
 ```
 
 The [startup investigation](release-startup-analysis.md) lists the tested failure

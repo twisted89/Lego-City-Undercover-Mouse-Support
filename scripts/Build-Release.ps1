@@ -16,7 +16,7 @@ function Invoke-Checked([string]$Command, [string[]]$Arguments)
 	if ($LASTEXITCODE -ne 0) { throw "$Command exited with $LASTEXITCODE" }
 }
 New-Item -ItemType Directory -Force Release/obj | Out-Null
-Invoke-Checked msbuild.exe @('LegoCitiesUndercoverPlus.sln','/t:Rebuild','/p:Configuration=Release','/p:Platform=x64','/nologo','/verbosity:minimal')
+Invoke-Checked msbuild.exe @('lcu_mouse.vcxproj','/t:Rebuild','/p:Configuration=Release','/p:Platform=x64','/nologo','/verbosity:minimal')
 $common = @('/nologo','/std:c++17','/EHsc','/W4','/MT','/DWIN32_LEAN_AND_MEAN','/FoRelease/obj/')
 Invoke-Checked cl.exe ($common + @('/WX','src/tests/MouseCameraStateTests.cpp','src/camera/MouseCameraState.cpp','/Fe:Release/obj/MouseCameraStateTests.exe'))
 Invoke-Checked './Release/obj/MouseCameraStateTests.exe' @()

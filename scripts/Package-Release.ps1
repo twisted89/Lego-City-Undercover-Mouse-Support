@@ -33,7 +33,7 @@ foreach ($folder in @('src','scripts'))
 		$files['source/' + $relative] = $_.FullName
 	}
 }
-foreach ($file in @('LegoCitiesUndercoverPlus.sln','lcu_mouse.vcxproj','lcu_mouse.vcxproj.filters','LICENSE','README.md','AGENTS.md','docs/INSTALL.md','docs/THIRD-PARTY-NOTICES.txt','docs/proxy-README.txt','docs/release-startup-analysis.md','docs/Agent_HANDOFF.md','docs/mousework.md','docs/mousework-human.md')) { $files['source/' + $file] = Join-Path $repo $file }
+foreach ($file in @('lcu_mouse.vcxproj','lcu_mouse.vcxproj.filters','LICENSE','README.md','AGENTS.md','docs/INSTALL.md','docs/THIRD-PARTY-NOTICES.txt','docs/proxy-README.txt','docs/release-startup-analysis.md','docs/Agent_HANDOFF.md','docs/mousework.md','docs/mousework-human.md')) { $files['source/' + $file] = Join-Path $repo $file }
 $checksums = @()
 foreach ($relative in $files.Keys)
 {
