@@ -12,6 +12,7 @@ namespace mouse_camera
 		bool enabled;
 		bool focused;
 		std::uint64_t revision;
+		bool explicitlyReenabled;
 	};
 
 	enum class ToggleTransition
@@ -54,15 +55,15 @@ namespace mouse_camera
 	bool HasCameraUpdateGap(std::uint64_t previousTick, std::uint64_t currentTick, std::uint64_t maximumGap);
 	float AdvanceRotation(float rotation, int horizontalMouseDelta, float sensitivity);
 
-	// The game's first-person flag can remain set after ferry loads. This gate permits a
-	// local override only when a load gap follows a known third-person camera and the
-	// resulting camera/target positions still describe a usable orbit.
+	// The game's first-person flag can remain set after travel. A camera-update gap or
+	// an explicit re-enable can authorize a local override after a known third-person
+	// camera if the game's next update still describes a usable orbit.
 	class CameraModeGate
 	{
 	public:
 		void OnUpdateGap();
 		bool AllowsCamera(bool reportedFirstPerson, bool orbitUsable);
-		bool RecoverAfterUpdate(bool reportedFirstPerson, bool orbitUsable);
+		bool RecoverAfterUpdate(bool reportedFirstPerson, bool orbitUsable, bool explicitlyReenabled = false);
 
 	private:
 		// Armed by a camera-update gap only when third-person geometry was previously observed.

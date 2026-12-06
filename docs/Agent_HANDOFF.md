@@ -1,49 +1,71 @@
-# Codex Handoff
+# Developer handoff
 
-Updated 2026-10-21.
+Updated November 21, 2026. This is a starting point for work on the mod.
+Build and coding instructions are in [AGENTS.md](../AGENTS.md).
 
-## Current goal and state
+## Where things stand
 
-The ferry/loading mouse-camera fix and the low-speed smoothing follow-up are implemented and committed. `main` is at `47f9f3c` (`mouse smoothing`), after `43106dd` (`mouse bug finally fixed`); the working tree was clean before this handoff was added. There is no known active code bug or uncommitted implementation to recover.
+The `v1.0.1` tag points to commit `1f2df62`, which fixes startup loading,
+hook rollback, and release installation. The Release x64 build and automated
+tests passed. The owner installed that build on Steam and reported that it
+works. That report does not establish that every camera or ferry regression
+check was repeated.
 
-If work continues, preserve the validated behavior below. The most useful immediate cleanup is bringing `docs/mousework-human.md` in line with the current Raw Input design; additional engineering should be driven by a reproduced game issue.
+One installer issue remains: an invocation with `powershell.exe -File` failed
+when the package directory was omitted. Supplying `-PackageDirectory` explicitly
+worked. The commands in [INSTALL.md](INSTALL.md) include that workaround.
 
-## Decisions and constraints
+## Read what you need
 
-- Target only game executable `1.0.0.15609011`; all RVAs are version-specific.
-- Keep the regular camera-update hook at RVA `0x991500`. Do not restore the forced/scripted-camera detour at `0x8ED0A0` or speculative camera-object writes; that caused ferry-arrival spinning.
-- The value at RVA `0x18152A4` is only a fallible reported mode, despite the `isFirstPerson` name. Never patch it. `CameraModeGate` may locally override a stale report only after prior third-person evidence, a load-sized update gap, and a usable post-update orbit.
-- Raw Input must target the game's persistent HWND supplied by the hooked `WndProc`. `WndProc` forwards `WM_INPUT` to `RawInput::HandleRawInput` and then calls the original game WndProc. Do not recreate the superseded camera-worker-owned message window.
-- On focus, toggle, or load transitions: suspend input, clear deltas, let the game update first, rebase rotation/distance from the resulting orbit, then resume only if the desired-state revision and camera conditions still match.
-- Keep rotation floating-point end to end. `AdvanceRotation` uses `std::fmod` and normalizes to `[0, 360)`; the former integer `% 360` path discarded fractional degrees.
-- F8 is the default mouse-camera toggle (`[mouse] toggle=F8`); F9 is the default window-mode toggle (`[window] toggle=F9`). Toggle bindings are keyboard-only and accept friendly names, single characters, or decimal/hex virtual-key codes.
-- Mouse-camera sensitivity defaults to `0.003`; Home/End adjust it by `0.001`. Windowed mode defaults to 80% aspect-preserving scale, with fixed client defaults of `1280x720`.
-- Initial key-down toggles once; disabling mouse-camera control must unregister capture, clear deltas, and release synthesized buttons.
-- Preserve Win64 hook signatures/ABI, tabs, and Allman braces. Do not add support for another executable build without re-verifying RVAs.
+| Task | Start here |
+| --- | --- |
+| Install, upgrade, or remove the mod | [Installation guide](INSTALL.md) |
+| Understand the ferry and mouse fixes | [Camera guide](mousework-human.md) |
+| Check camera investigation evidence and historical DLL hashes | [Camera investigation](mousework.md) |
+| Understand the v1.0.0 startup failure and v1.0.1 tests | [Startup investigation](release-startup-analysis.md) |
+| Find controls and configuration defaults | [README](../README.md) |
 
-## Relevant files
+## Keep these behaviors intact
 
-- `src/game/dllmain.cpp` - hook installation, WndProc forwarding, transition/resync flow, and camera detour.
-- `src/camera/MouseCameraState.{h,cpp}` - deterministic desired/input state, gap detection, mode gate, orbit rebasing, and `AdvanceRotation`.
-- `src/input/RawInput.{h,cpp}` - persistent target HWND, registration, and `WM_INPUT` processing.
-- `src/tests/MouseCameraStateTests.cpp` - toggle, stale input, revision, ferry ordering, first-person rejection, rebase, and fractional rotation tests.
-- `src/tests/RawInputLifecycleTests.cpp` - real Win32 registration tests for a persistent/replaced target HWND.
-- `src/steam_proxy/` - proxy exports and forwarding assembly/definition files.
-- `src/third_party/minhook/` and `src/third_party/mini/` - vendored dependencies.
-- `docs/mousework.md` - authoritative investigation and validation record; later dated sections supersede earlier descriptions.
-- `docs/mousework-human.md` - useful background, but its Raw Input message-window description and "remaining validation" status are stale.
+Only executable version **1.0.0.15609011** is supported. The hooks use
+version-specific addresses and Windows x64 calling conventions.
 
-## Implemented behavior
+- Leave scripted cameras under the game's control. The removed hook at
+  `0x8ED0A0` caused ferry-arrival spinning; the regular camera hook is
+  `0x991500`.
+- Treat the reported first-person flag at `0x18152A4` as fallible. Recover from
+  a stale flag only after prior third-person evidence, a loading gap, and a
+  usable camera orbit. Never patch the game's flag.
+- Register Raw Input to the persistent game window supplied by `WndProc`.
+  A camera worker can exit during loading, taking any window it owns with it.
+- Clear pending input and release synthesized buttons on disable or focus
+  loss. After a transition, let the game update its camera before rebuilding
+  the mod's rotation and distance.
+- Check the enabled/focused state revision before resuming input, so an old
+  camera update cannot undo a newer toggle.
+- Keep rotation in floating point. `AdvanceRotation` uses `std::fmod` to
+  preserve movements smaller than one degree.
+- Remove owned hooks before allowing a failed startup to unload the DLL.
+  If MinHook cleanup fails, terminate even if writing the diagnostic fails.
 
-- Removed the forced-camera hook that fought ferry scripted cameras.
-- Added conservative stale-mode recovery and post-transition orbit rebasing without writing game state.
-- Added revision-safe F8/focus lifecycle handling and stale-input cleanup.
-- Replaced transient camera-thread Raw Input windows with registration on the persistent game window.
-- Preserved sub-degree mouse rotation and symmetric wrapping through `AdvanceRotation`.
+## Code map
 
-## Verification evidence
+| Area | Files |
+| --- | --- |
+| DLL lifecycle, game hooks, and configuration persistence | [dllmain.cpp](../src/game/dllmain.cpp) |
+| Camera state, mode checks, and orbit math | [MouseCameraState.cpp](../src/camera/MouseCameraState.cpp) |
+| Windows mouse registration and messages | [RawInput.cpp](../src/input/RawInput.cpp) |
+| Settings defaults and validation | [Settings.cpp](../src/config/Settings.cpp) |
+| Original DLL loading and Steam API forwarding | [steam_proxy/](../src/steam_proxy/) |
+| Regression tests and build tools | [tests/](../src/tests/) and [scripts/](../scripts/) |
 
-Fresh checks run while creating this handoff:
+Use the full build/test workflow after code changes. Camera changes also need
+in-game checks for F8, focus changes, loading, scripted cameras, and ferry travel
+in both directions. The dated investigation records describe tests on particular
+builds; they do not replace testing a new DLL.
+
+The older handoff named commits `43106dd` and `47f9f3c`. They are historical
+camera-fix milestones, not the current branch position.
 
 - `msbuild LegoCitiesUndercoverPlus.sln /t:Rebuild /p:Configuration=Release /p:Platform=x64 /v:minimal` - passed after source reorganization; produces `Release/steam_api64.dll`, with intermediates under `Release/obj/`. The existing `src/camera/Vector3.cpp(16)` C4244 warning remains.
 - `cl /nologo /std:c++17 /EHsc /W4 /WX src\tests\MouseCameraStateTests.cpp src\camera\MouseCameraState.cpp /Fe:Release\obj\MouseCameraStateTests.exe`, then the executable - passed.
@@ -58,3 +80,30 @@ Fresh checks run while creating this handoff:
 2. Optionally clean the two `/W4` warnings in `RawInput.cpp`, then make the Raw Input test compile under `/WX` and document its canonical command.
 3. For any camera-gate change, manually retest ferry both ways, F8, focus loss, Criminal Scanner, cutscenes/scripted cameras, and a genuine first-person-like sequence. The narrow residual risk is a special camera with non-zero horizontal orbit plus a load-sized gap being mistaken for stale third-person state.
 4. If installing another build, rebuild Release x64, compare source/destination SHA-256 hashes, ensure the game is stopped during replacement, and repeat the relevant in-game checks.
+
+## Flying feature handoff — 2026-11-13
+
+### Request
+
+- Implement flight for the player character, not a free-fly camera.
+- Default toggle is F10 and must be configurable.
+- While flying, preserve walking speed, acceleration, and collision behavior. Turning flight off must restore normal gravity and controls.
+- The user’s forward key is Numpad 8. This was confirmed with a short in-game movement sample.
+- Space/Ctrl for vertical movement with WASD for horizontal movement was suggested, but the user has not confirmed that mapping. Clarify before implementing it.
+
+### Current state
+
+- No source files have been changed and no tests have been run.
+- The running game is `D:\Program Files (x86)\Steam\steamapps\common\LEGO City Undercover\LEGOLCUR_DX11.exe`, version `1.0.0.15609011`. The game and this project’s `steam_api64.dll` proxy were confirmed loaded.
+- The game was visible and controllable in a safe port area after refreshing the Computer Use window binding. Earlier black captures were a capture/binding issue, not evidence that the game was stopped. The game is already windowed; do not press F9.
+- `src/game/dllmain.cpp` currently hooks the camera update at RVA `0x991500`; it does not hook player movement or physics. Do not treat the camera `playerPos` argument as a verified writable player-physics field.
+- Cheat Engine 7.5 is installed and was opened, but its window could not be inspected through Computer Use. It was not attached to the game, and no game memory was written. No usable WinDbg, cdb, IDA, or Ghidra installation was found.
+- A read-only `VirtualQueryEx` map showed about 5.17 GB of writable committed memory across roughly 3,935 regions. Avoid a blind full-memory scan; it is noisy and unnecessarily broad.
+- The working tree previously showed an unrelated untracked `.idea/` directory, and `main` was one commit behind `origin/main`. Preserve both states.
+
+### Next steps
+
+1. Resume without restarting or closing the game unless needed; the user paused for the night.
+2. Use a debugger or a narrowly scoped, read-only trace to identify the player movement/physics update and how its gravity/flight state is represented for this exact executable build.
+3. Only after verifying the movement hook and ABI, add the configurable F10 toggle and flight state. Keep normal input, collision, acceleration, and gravity behavior intact when flight is disabled.
+4. Add focused tests for toggle edges and restoring normal movement state, then build and test. In-game verification is still required.

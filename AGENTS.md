@@ -2,14 +2,14 @@
 
 ## Project Structure & Module Organization
 
-The Visual Studio solution is `LegoCitiesUndercoverPlus.sln`; `lcu_mouse.vcxproj` builds the x64 `steam_api64.dll` proxy. `src/game/dllmain.cpp` owns DLL startup, fixed-RVA hooks, configuration, and camera detours. `src/input/RawInput.*` handles mouse capture, while `src/camera/MouseCameraState.*` contains testable toggle, synchronization, and orbit state. `src/steam_proxy/Proxy.h`, `steam_api64.asm`, and `steam_api64.def` forward Steam API exports. `src/third_party/minhook/` contains vendored hook infrastructure. Unit-style tests live in `src/tests/`; generated files belong under `Release/` or `Debug/` and should not be committed.
+`lcu_mouse.vcxproj` builds the x64 `steam_api64.dll` proxy. `src/game/dllmain.cpp` owns DLL startup, fixed-RVA hooks, configuration, and camera detours. `src/input/RawInput.*` handles mouse capture, while `src/camera/MouseCameraState.*` contains testable toggle, synchronization, and orbit state. `src/steam_proxy/Proxy.h`, `steam_api64.asm`, and `steam_api64.def` forward Steam API exports. `src/third_party/minhook/` contains vendored hook infrastructure. Unit-style tests live in `src/tests/`; generated files belong under `Release/` or `Debug/` and should not be committed.
 
 ## Build, Test, and Development Commands
 
 Run commands from a Visual Studio Developer PowerShell:
 
 ```powershell
-msbuild LegoCitiesUndercoverPlus.sln /t:Rebuild /p:Configuration=Release /p:Platform=x64
+msbuild lcu_mouse.vcxproj /t:Rebuild /p:Configuration=Release /p:Platform=x64
 cl /nologo /std:c++17 /EHsc /W4 /WX src\tests\MouseCameraStateTests.cpp src\camera\MouseCameraState.cpp /Fe:Release\obj\MouseCameraStateTests.exe
 .\Release\obj\MouseCameraStateTests.exe
 cl /nologo /std:c++17 /EHsc /W4 src\tests\RawInputLifecycleTests.cpp src\input\RawInput.cpp Setupapi.lib User32.lib /Fe:Release\obj\RawInputLifecycleTests.exe
