@@ -17,9 +17,10 @@ If you have trouble, please read [installation, upgrade, rollback, and troublesh
 - Close the game.
 - Download and extract the release ZIP to a separate folder.
 - Run `Install.ps1` with your game folder and Steam/GOG identifier, e.g.
+  ```
   .\Install.ps1 -GameFolder "D:\Program Files (x86)\Steam\steamapps\common\LEGO City Undercover" -Edition Steam
-- Follow the [installation, upgrade, rollback, and troubleshooting guide](docs/INSTALL.md).
-  Do not simply overwrite the original DLL. If v1.0.0 already replaced it, recover it from a backup or your storefront's Verify/Repair first.
+  ```
+
 
 ## Build and package
 
