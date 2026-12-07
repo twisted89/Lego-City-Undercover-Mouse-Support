@@ -1,12 +1,12 @@
 param(
-	[Parameter(Mandatory)][string]$GameDirectory,
+	[Parameter(Mandatory)][Alias('GameDirectory')][string]$GameFolder,
 	[Parameter(Mandatory)][ValidateSet('Steam','GOG')][string]$Edition,
 	[string]$PackageDirectory = $PSScriptRoot,
 	[switch]$Rollback
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Get-PeInfo.ps1')
-$game = (Resolve-Path -LiteralPath $GameDirectory).Path
+$game = (Resolve-Path -LiteralPath $GameFolder).Path
 $exe = Join-Path $game 'LEGOLCUR_DX11.exe'
 if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Choose the folder containing LEGOLCUR_DX11.exe.' }
 if (Get-Process LEGOLCUR_DX11 -ErrorAction SilentlyContinue) { throw 'Close LEGO City Undercover before installing or rolling back.' }

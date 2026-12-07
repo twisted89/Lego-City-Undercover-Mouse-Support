@@ -26,18 +26,18 @@ is not automatically a trustworthy original.
 ## Run the installer
 
 Open Windows PowerShell in the extracted package folder. Replace
-`C:\your\game` below with the folder containing `LEGOLCUR_DX11.exe`.
+`C:\your\game` after `-GameFolder` with the folder containing `LEGOLCUR_DX11.exe`.
 
 For Steam:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 -GameDirectory 'C:\your\game' -Edition Steam -PackageDirectory .
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 -GameFolder 'C:\your\game' -Edition Steam -PackageDirectory .
 ```
 
 For GOG:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 -GameDirectory 'C:\your\game' -Edition GOG -PackageDirectory .
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 -GameFolder 'C:\your\game' -Edition GOG -PackageDirectory .
 ```
 
 Keep `-PackageDirectory .` in the command. It explicitly selects the folder
@@ -99,7 +99,7 @@ From the extracted package folder, run the same command with `-Rollback`.
 For Steam:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 -GameDirectory 'C:\your\game' -Edition Steam -PackageDirectory . -Rollback
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 -GameFolder 'C:\your\game' -Edition Steam -PackageDirectory . -Rollback
 ```
 
 Use `-Edition GOG` for GOG. Rollback checks the package, backs up the current

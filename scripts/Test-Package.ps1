@@ -13,7 +13,7 @@ if ($LASTEXITCODE) { throw 'Cannot build synthetic game version resource.' }
 if ($LASTEXITCODE) { throw 'Cannot build synthetic game executable.' }
 foreach ($edition in @('Steam','GOG'))
 {
-	$game = Join-Path $root $edition
+	$game = Join-Path $root "$edition Game Folder"
 	New-Item -ItemType Directory $game | Out-Null
 	Copy-Item (Join-Path $root 'game.exe') (Join-Path $game 'LEGOLCUR_DX11.exe')
 	$original = Join-Path $fixture.FullName 'fixture.dll'
@@ -25,15 +25,16 @@ foreach ($edition in @('Steam','GOG'))
 	Copy-Item $original (Join-Path $game 'steam_api64.dll')
 	$originalHash = (Get-FileHash $original).Hash
 	$modHash = (Get-FileHash (Join-Path $package 'steam_api64.dll')).Hash
-	& (Join-Path $package 'Install.ps1') -GameDirectory $game -Edition $edition
+	& (Join-Path $package 'Install.ps1') -GameFolder $game -Edition $edition
 	$backend = Join-Path $game ('proxy/steam_api64_' + $edition.ToLowerInvariant() + '.dll')
 	if ((Get-FileHash $backend).Hash -ne $originalHash -or (Get-FileHash (Join-Path $game 'steam_api64.dll')).Hash -ne $modHash) { throw "$edition clean-install layout/hash verification failed." }
 	$originalBackup = Join-Path $game "lcup-backups/$originalHash/steam_api64.dll"
 	if ((Get-FileHash $originalBackup).Hash -ne $originalHash) { throw 'Original not recoverable before replacement.' }
 	# Reinstall/upgrade retains the original instead of backing up the mod as it.
+	# Exercise the legacy parameter spelling as a compatibility check.
 	& (Join-Path $package 'Install.ps1') -GameDirectory $game -Edition $edition
 	if ((Get-FileHash $backend).Hash -ne $originalHash) { throw 'Upgrade replaced the original backend.' }
-	& (Join-Path $package 'Install.ps1') -GameDirectory $game -Edition $edition -Rollback
+	& (Join-Path $package 'Install.ps1') -GameFolder $game -Edition $edition -Rollback
 	if ((Get-FileHash (Join-Path $game 'steam_api64.dll')).Hash -ne $originalHash) { throw 'Rollback did not restore the original.' }
 	if ((Get-FileHash (Join-Path $game "lcup-backups/$modHash/steam_api64.dll")).Hash -ne $modHash) { throw 'Rollback failed to preserve the mod.' }
 }
@@ -73,7 +74,7 @@ try
 			Copy-Item $rootSource (Join-Path $manifestGame 'steam_api64.dll')
 			$before = @(Get-ChildItem $manifestGame -Recurse -Force | ForEach-Object { $_.FullName; if (!$_.PSIsContainer) { (Get-FileHash -LiteralPath $_.FullName).Hash } })
 			$rejected = $false
-			try { & (Join-Path $package 'Install.ps1') -GameDirectory $manifestGame -Edition Steam -Rollback:($mode -eq 'rollback') }
+			try { & (Join-Path $package 'Install.ps1') -GameFolder $manifestGame -Edition Steam -Rollback:($mode -eq 'rollback') }
 			catch
 			{
 				if ($_.Exception.Message -notmatch '(?i)(manifest|checksum)') { throw }
@@ -91,12 +92,12 @@ New-Item -ItemType Directory $broken | Out-Null
 Copy-Item (Join-Path $root 'game.exe') (Join-Path $broken 'LEGOLCUR_DX11.exe')
 Copy-Item (Join-Path $package 'steam_api64.dll') (Join-Path $broken 'steam_api64.dll')
 $rejected = $false
-try { & (Join-Path $package 'Install.ps1') -GameDirectory $broken -Edition Steam } catch { $rejected = $true }
+try { & (Join-Path $package 'Install.ps1') -GameFolder $broken -Edition Steam } catch { $rejected = $true }
 if (!$rejected -or (Test-Path (Join-Path $broken 'proxy'))) { throw 'Installer failed to reject a missing original without changing layout.' }
 # Unsupported executable must be rejected without creating a backend.
 Copy-Item (Join-Path $PSHOME 'powershell.exe') (Join-Path $broken 'LEGOLCUR_DX11.exe') -Force
 $rejected = $false
-try { & (Join-Path $package 'Install.ps1') -GameDirectory $broken -Edition Steam } catch { $rejected = $true }
+try { & (Join-Path $package 'Install.ps1') -GameFolder $broken -Edition Steam } catch { $rejected = $true }
 if (!$rejected -or (Test-Path (Join-Path $broken 'proxy'))) { throw 'Installer failed to reject an unsupported executable.' }
 # Prove the ZIP verifier catches an accidental bundled proprietary backend.
 $badZip = Join-Path $root 'bad-proprietary.zip'
