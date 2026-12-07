@@ -16,9 +16,9 @@
 If you have trouble, please read [installation, upgrade, rollback, and troubleshooting guide](docs/INSTALL.md) for more detailed instructions.
 It also discusses installing the mod manually, which is also very easy.
 
-- Close the game.
-- Download and extract the release ZIP to a separate folder.
-- Open PowerShell in the extracted ZIP folder and run this, replacing the Game Folder and Edition has necessary.
+1. Close the game.
+2. Download and extract the release ZIP to a separate folder.
+3. Open PowerShell in the extracted ZIP folder and run this, replacing the Game Folder and Edition has necessary.
 
   ```
   .\Install.ps1 -GameFolder "D:\Program Files (x86)\Steam\steamapps\common\LEGO City Undercover" -Edition Steam
