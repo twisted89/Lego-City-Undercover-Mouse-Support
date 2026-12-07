@@ -10,13 +10,16 @@
 - Toggle fullscreen / windowed mode.
 - Remember the state of Red Brick extras (no more setting them every game!)
 
+
 ## Installation
 
 If you have trouble, please read [installation, upgrade, rollback, and troubleshooting guide](docs/INSTALL.md) for more detailed instructions.
+It also discusses installing the mod manually, which is also very easy.
 
 - Close the game.
 - Download and extract the release ZIP to a separate folder.
-- Run `Install.ps1` with your game folder and Steam/GOG identifier, e.g.
+- Open PowerShell in the extracted ZIP folder and run this, replacing the Game Folder and Edition has necessary.
+
   ```
   .\Install.ps1 -GameFolder "D:\Program Files (x86)\Steam\steamapps\common\LEGO City Undercover" -Edition Steam
   ```
@@ -30,10 +33,9 @@ With Visual Studio 2026 C++ tools (v145) and the Windows SDK installed:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Build-Release.ps1
 ```
 
-This builds Release x64, runs the existing and startup/proxy regression tests,
-then creates and checks a local ZIP under `Release/packages/`. It never publishes
-a release or includes the game's original Steam or GOG DLL. See the
-[startup investigation and v1.0.1 checklist](docs/release-startup-analysis.md).
+This builds Release x64, runs the existing and startup/proxy regression tests, then creates and checks a local ZIP under `Release/packages/`. It never publishes
+a release or includes the game's original Steam or GOG DLL.  See the[startup investigation and v1.0.1 checklist](docs/release-startup-analysis.md).
+
 
 ## Usage
 
