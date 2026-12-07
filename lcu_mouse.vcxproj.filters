@@ -54,6 +54,12 @@
     <ClCompile Include="src\game\RedBrickHooks.cpp">
       <Filter>src\game</Filter>
     </ClCompile>
+    <ClCompile Include="src\game\MinimapCompass.cpp">
+      <Filter>src\game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\game\MinimapHooks.cpp">
+      <Filter>src\game</Filter>
+    </ClCompile>
     <ClCompile Include="src\steam_proxy\ProxyLoader.cpp">
       <Filter>src\steam_proxy</Filter>
     </ClCompile>
@@ -87,6 +93,12 @@
       <Filter>src\config</Filter>
     </ClInclude>
     <ClInclude Include="src\game\RedBrickHooks.h">
+      <Filter>src\game</Filter>
+    </ClInclude>
+    <ClInclude Include="src\game\MinimapCompass.h">
+      <Filter>src\game</Filter>
+    </ClInclude>
+    <ClInclude Include="src\game\MinimapHooks.h">
       <Filter>src\game</Filter>
     </ClInclude>
     <ClInclude Include="src\camera\Vector3.h">

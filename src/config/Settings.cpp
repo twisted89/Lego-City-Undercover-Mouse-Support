@@ -159,6 +159,23 @@ namespace lcu_config
 				return false;
 			}
 		}
+
+		bool ReadBool(std::string value, bool fallback)
+		{
+			for (char& ch : value)
+			{
+				ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+			}
+			if (value == "true" || value == "1")
+			{
+				return true;
+			}
+			if (value == "false" || value == "0")
+			{
+				return false;
+			}
+			return fallback;
+		}
 	}
 
 	bool ParseKeyboardKey(const std::string& value, unsigned short& virtualKey)
@@ -250,6 +267,21 @@ namespace lcu_config
 	Settings LoadSettings(const mINI::INIStructure& ini)
 	{
 		Settings settings;
+		if (ini.has("minimap"))
+		{
+			const auto minimap = ini.get("minimap");
+			settings.minimapCompass = ReadBool(minimap.get("MinimapCompass"), settings.minimapCompass);
+			settings.minimapNorthUp = ReadBool(minimap.get("MinimapNorthUp"), settings.minimapNorthUp);
+			const auto toggle = minimap.get("MinimapNorthUpToggle");
+			if (NormalizeKeyName(toggle) == "OFF")
+			{
+				settings.minimapNorthUpToggleKey = 0;
+			}
+			else
+			{
+				ParseKeyboardKey(toggle, settings.minimapNorthUpToggleKey);
+			}
+		}
 
 		if (ini.has("mouse"))
 		{

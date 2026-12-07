@@ -13,6 +13,7 @@
 #include "MouseCameraState.h"
 #include "Settings.h"
 #include "RedBrickHooks.h"
+#include "MinimapHooks.h"
 #include "ini.h"
 
 #include <fstream>
@@ -561,6 +562,11 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam) {
 	{
 		return 0;
 	}
+	const bool keyDown = Msg == WM_KEYDOWN || Msg == WM_SYSKEYDOWN;
+	const bool keyUp = Msg == WM_KEYUP || Msg == WM_SYSKEYUP;
+	const bool firstPress = keyDown && (static_cast<std::uintptr_t>(lParam) & (1ULL << 30)) == 0;
+	const bool handledMinimapKey = (keyDown || keyUp) && configSettings.minimapNorthUpToggleKey != 0 &&
+		wParam == configSettings.minimapNorthUpToggleKey && lcu_minimap::HandleOrientationToggleKey(firstPress);
 
 	switch (Msg)
 	{
@@ -585,10 +591,9 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam) {
 		}
 		break;
 	}
-	if (isWindowToggleKey)
+	if (isWindowToggleKey || handledMinimapKey)
 	{
-		// Process both actions if a user intentionally binds the two toggles to
-		// the same key, while still keeping the window hotkey out of the game.
+		// Process mod actions before keeping their hotkeys out of the game.
 		return 0;
 	}
 	return fpWndProc(hWnd, Msg, wParam, lParam);
@@ -777,6 +782,15 @@ static constexpr char WindowConfigTemplate[] =
 	"window_width=1280\n"
 	"window_height=720\n";
 
+static constexpr char MinimapConfigTemplate[] =
+	"[minimap]\n"
+	"; Show N, E, S and W around the gameplay minimap.\n"
+	"MinimapCompass=true\n"
+	"; Start with the gameplay minimap oriented north-up.\n"
+	"MinimapNorthUp=false\n"
+	"; Switch minimap orientation during gameplay. Use off to disable the shortcut.\n"
+	"MinimapNorthUpToggle=F10\n";
+
 
 
 static bool AppendMissingConfigSections(const mINI::INIStructure& ini)
@@ -785,7 +799,8 @@ static bool AppendMissingConfigSections(const mINI::INIStructure& ini)
 	// when that whole section is absent, then let mINI parse and update it lazily.
 	const bool needsMouseSection = !ini.has("mouse");
 	const bool needsWindowSection = !ini.has("window");
-	if (!needsMouseSection && !needsWindowSection)
+	const bool needsMinimapSection = !ini.has("minimap");
+	if (!needsMouseSection && !needsWindowSection && !needsMinimapSection)
 	{
 		return true;
 	}
@@ -805,6 +820,10 @@ static bool AppendMissingConfigSections(const mINI::INIStructure& ini)
 	if (needsWindowSection)
 	{
 		configFile << "\n" << WindowConfigTemplate;
+	}
+	if (needsMinimapSection)
+	{
+		configFile << "\n" << MinimapConfigTemplate;
 	}
 	configFile.flush();
 	if (!configFile.good())
@@ -849,7 +868,7 @@ static bool EnsureConfigFile()
 	}
 
 	newFile << ConfigHeaderTemplate << "\n" << MouseConfigTemplate << "\n" <<
-		WindowConfigTemplate;
+		WindowConfigTemplate << "\n" << MinimapConfigTemplate;
 	newFile.flush();
 	if (!newFile.good())
 	{
@@ -981,6 +1000,10 @@ static bool WriteConfigFile(mINI::INIFile& file, mINI::INIStructure& ini)
 	ini["mouse"]["toggle"] = ConfiguredKeyOrDefault(ini, "mouse", "toggle", "F8");
 	ini["mouse"]["sensitivity"] = FormatSensitivity(configSettings.sensitivity);
 	ini["window"]["toggle"] = ConfiguredKeyOrDefault(ini, "window", "toggle", "F9");
+	if (!ini.get("minimap").has("MinimapNorthUpToggle"))
+	{
+		ini["minimap"]["MinimapNorthUpToggle"] = "F10";
+	}
 	ini["window"]["mode"] = configSettings.windowSizingMode ==
 		lcu_config::WindowSizingMode::Fixed ? "fixed" : "scale";
 	if (configSettings.windowSizingMode == lcu_config::WindowSizingMode::Scale ||
@@ -1058,6 +1081,7 @@ namespace
 			}
 			minHookInitialized = false;
 			lcu_red_bricks::ReleaseHooks();
+			lcu_minimap::ReleaseHooks();
 		}
 		if (originalProxy.handle)
 		{
@@ -1220,6 +1244,11 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD reason, LPVOID reserved)
 				if (status == MH_OK)
 				{
 					status = lcu_red_bricks::EnableHooks();
+				}
+				if (status == MH_OK)
+				{
+					lcu_minimap::InstallHooks(moduleBase, configSettings.minimapCompass,
+						configSettings.minimapNorthUp, configSettings.minimapNorthUpToggleKey != 0);
 				}
 			}
 			if (status != MH_OK)

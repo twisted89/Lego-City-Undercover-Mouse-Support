@@ -63,6 +63,31 @@ int main()
 		"default fixed client dimensions are 1280 by 720");
 	CheckNear(SensitivityAdjustmentStep, 0.001f, "Home/End use fine sensitivity adjustments");
 	CheckNear(MinimumSensitivity, 0.001f, "Home/End retain a small positive minimum");
+	Check(settings.minimapCompass && !settings.minimapNorthUp, "default compass on and north-up off");
+	Check(settings.minimapNorthUpToggleKey == 0x79, "minimap mode shortcut defaults to F10");
+
+	mINI::INIStructure minimapIni;
+	minimapIni["minimap"]["MinimapCompass"] = "FALSE";
+	minimapIni["minimap"]["MinimapNorthUp"] = "1";
+	minimapIni["minimap"]["MinimapNorthUpToggle"] = "F11";
+	const auto northUpSettings = LoadSettings(minimapIni);
+	Check(!northUpSettings.minimapCompass && northUpSettings.minimapNorthUp,
+		"north-up can be enabled with compass disabled, including in an INI with no window section");
+	Check(northUpSettings.minimapNorthUpToggleKey == 0x7A, "minimap accepts a custom shortcut");
+	minimapIni["minimap"]["MinimapCompass"] = "0";
+	minimapIni["minimap"]["MinimapNorthUp"] = "false";
+	minimapIni["minimap"]["MinimapNorthUpToggle"] = "Off";
+	const auto disabledMapSettings = LoadSettings(minimapIni);
+	Check(!disabledMapSettings.minimapCompass && !disabledMapSettings.minimapNorthUp,
+		"both minimap options can be disabled");
+	Check(disabledMapSettings.minimapNorthUpToggleKey == 0, "the shortcut can be disabled");
+	minimapIni["minimap"]["MinimapCompass"] = "unknown";
+	minimapIni["minimap"]["MinimapNorthUp"] = "tr ue";
+	minimapIni["minimap"]["MinimapNorthUpToggle"] = "0x01";
+	const auto invalidMapSettings = LoadSettings(minimapIni);
+	Check(invalidMapSettings.minimapCompass && !invalidMapSettings.minimapNorthUp,
+		"malformed minimap options keep their own defaults");
+	Check(invalidMapSettings.minimapNorthUpToggleKey == 0x79, "invalid shortcut falls back to F10");
 
 	ini["settings"]["togglekey"] = "0x73";
 	ini["settings"]["sensitivity"] = "0.9";

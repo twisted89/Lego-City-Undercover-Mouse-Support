@@ -24,6 +24,8 @@ Invoke-Checked cl.exe ($common + @('src/tests/RawInputLifecycleTests.cpp','src/i
 Invoke-Checked './Release/obj/RawInputLifecycleTests.exe' @()
 Invoke-Checked cl.exe ($common + @('/WX','/Isrc/third_party/mini','src/tests/SettingsTests.cpp','src/config/Settings.cpp','/Fe:Release/obj/SettingsTests.exe'))
 Invoke-Checked './Release/obj/SettingsTests.exe' @()
+Invoke-Checked cl.exe ($common + @('/WX','src/tests/MinimapCompassTests.cpp','src/game/MinimapCompass.cpp','/Fe:Release/obj/MinimapCompassTests.exe'))
+Invoke-Checked './Release/obj/MinimapCompassTests.exe' @()
 Invoke-Checked cl.exe ($common + @('/WX','src/tests/RedBrickPreferencesTests.cpp','src/config/RedBrickPreferences.cpp','/Fe:Release/obj/RedBrickPreferencesTests.exe'))
 Invoke-Checked './Release/obj/RedBrickPreferencesTests.exe' @("Release/obj/red-brick-test-$([guid]::NewGuid()).ini")
 Invoke-Checked cl.exe ($common + @('/WX','src/tests/ProxyLoaderTests.cpp','src/steam_proxy/ProxyLoader.cpp','/Fe:Release/obj/ProxyLoaderTests.exe'))
