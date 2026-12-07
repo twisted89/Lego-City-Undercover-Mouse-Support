@@ -118,8 +118,8 @@ Use this method if you prefer to manage the copies yourself.
 2. Make a separate backup of the original root `steam_api64.dll`.
 3. Create `proxy/` beside the game executable. Copy the original DLL there as
    `steam_api64_steam.dll` or `steam_api64_gog.dll` for your edition.
-4. Compare SHA-256 checksums of the original, backup, and backend copy with
-   `Get-FileHash -Algorithm SHA256`. Continue only if they match.
+4. Use `Get-FileHash -Algorithm SHA256` to compare the original DLL, your
+   backup, and the copy in `proxy/`. Continue only if all three checksums match.
 5. Copy the package's mod DLL to the game folder as `steam_api64.dll`. Compare
    its checksum with the package copy.
 6. Launch through Steam/GOG.

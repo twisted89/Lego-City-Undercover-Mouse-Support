@@ -14,7 +14,10 @@
 
 - Close the game. Only Windows x64 executable **1.0.0.15609011** is supported.
 - Download and extract the complete release ZIP to a separate folder.
-- Run the package's `Install.ps1` with your game directory and `-Edition Steam` (or `GOG`).  It preserves and verifies the original steam_api64.dll before replacement.
+- Run the package's `Install.ps1` with your game directory and `-Edition Steam`
+  or `-Edition GOG`. The installer saves and verifies a copy of your game's
+  original `steam_api64.dll` in the `proxy` folder, then installs the mod's DLL
+  in the game folder.
 - Follow the [installation, upgrade, rollback, and troubleshooting guide](docs/INSTALL.md).
   Do not simply overwrite the original DLL. If v1.0.0 already replaced it, recover it from a backup or your storefront's Verify/Repair first.
 
@@ -28,7 +31,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Build-Release.ps
 
 This builds Release x64, runs the existing and startup/proxy regression tests,
 then creates and checks a local ZIP under `Release/packages/`. It never publishes
-a release or includes proprietary backend binaries. See the
+a release or includes the game's original Steam or GOG DLL. See the
 [startup investigation and v1.0.1 checklist](docs/release-startup-analysis.md).
 
 ## Usage
