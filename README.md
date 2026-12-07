@@ -12,12 +12,12 @@
 
 ## Installation
 
-- Close the game. Only Windows x64 executable **1.0.0.15609011** is supported.
-- Download and extract the complete release ZIP to a separate folder.
-- Run the package's `Install.ps1` with your game directory and `-Edition Steam`
-  or `-Edition GOG`. The installer saves and verifies a copy of your game's
-  original `steam_api64.dll` in the `proxy` folder, then installs the mod's DLL
-  in the game folder.
+If you have trouble, please read [installation, upgrade, rollback, and troubleshooting guide](docs/INSTALL.md) for more detailed instructions.
+
+- Close the game.
+- Download and extract the release ZIP to a separate folder.
+- Run `Install.ps1` with your game folder and Steam/GOG identifier, e.g.
+  .\Install.ps1 -GameFolder "D:\Program Files (x86)\Steam\steamapps\common\LEGO City Undercover" -Edition Steam
 - Follow the [installation, upgrade, rollback, and troubleshooting guide](docs/INSTALL.md).
   Do not simply overwrite the original DLL. If v1.0.0 already replaced it, recover it from a backup or your storefront's Verify/Repair first.
 
