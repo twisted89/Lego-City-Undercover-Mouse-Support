@@ -1,4 +1,4 @@
-param([string]$Version = '1.0.1', [switch]$SkipPackage)
+param([string]$Version = '1.0.1', [switch]$SkipPackage, [string]$GameFolder)
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 Set-Location $repo
@@ -26,6 +26,17 @@ Invoke-Checked cl.exe ($common + @('/WX','/Isrc/third_party/mini','src/tests/Set
 Invoke-Checked './Release/obj/SettingsTests.exe' @()
 Invoke-Checked cl.exe ($common + @('/WX','src/tests/MinimapCompassTests.cpp','src/game/MinimapCompass.cpp','/Fe:Release/obj/MinimapCompassTests.exe'))
 Invoke-Checked './Release/obj/MinimapCompassTests.exe' @()
+Invoke-Checked cl.exe ($common + @('/WX','src/tests/MouseDisguiseWheelTests.cpp','src/input/MouseDisguiseWheel.cpp','/Fe:Release/obj/MouseDisguiseWheelTests.exe'))
+Invoke-Checked './Release/obj/MouseDisguiseWheelTests.exe' @()
+if ($GameFolder)
+{
+	$gameExecutable = (Resolve-Path -LiteralPath (Join-Path $GameFolder 'LEGOLCUR_DX11.exe')).Path
+	Invoke-Checked cl.exe ($common + @('/WX', '/Isrc/input', '/Isrc/config', '/Isrc/third_party/mini', '/Isrc/third_party/minhook',
+		'src/tests/MouseDisguiseWheelNativeTests.cpp', 'src/input/MouseDisguiseWheel.cpp',
+		'Release/obj/hook.obj', 'Release/obj/buffer.obj', 'Release/obj/trampoline.obj', 'Release/obj/hde64.obj',
+		'/Fe:Release/obj/MouseDisguiseWheelNativeTests.exe', '/link', '/LTCG'))
+	Invoke-Checked './Release/obj/MouseDisguiseWheelNativeTests.exe' @($gameExecutable)
+}
 Invoke-Checked cl.exe ($common + @('/WX','src/tests/RedBrickPreferencesTests.cpp','src/config/RedBrickPreferences.cpp','/Fe:Release/obj/RedBrickPreferencesTests.exe'))
 Invoke-Checked './Release/obj/RedBrickPreferencesTests.exe' @("Release/obj/red-brick-test-$([guid]::NewGuid()).ini")
 Invoke-Checked cl.exe ($common + @('/WX','src/tests/ProxyLoaderTests.cpp','src/steam_proxy/ProxyLoader.cpp','/Fe:Release/obj/ProxyLoaderTests.exe'))

@@ -46,6 +46,7 @@ a release or includes the game's original Steam or GOG DLL.  See the[startup inv
 - If the mouse stops working after a fast travel / limo ride / boat ride, toggle mouse support off with F8, wait a second, and toggle it back on.  Re-enabling gives the mod a chance to recover the camera without switching away from the game.
 - Toggle fullscreen / windowed mode with F9.  Rebind with `[window] toggle`.  The default `mode=scale` uses `window_scale=0.80` of the largest window with the correct aspect ratio that fits the monitor.  Set `mode=fixed` to choose `window_width` and `window_height` client dimensions instead (default `1280x720`).
 - Mouse-camera sensitivity is stored as `[mouse] sensitivity` and is adjusted in game with Home/End. Missing or invalid values use `0.003`.
+- Hold the middle mouse button or the game's disguise wheel key, move toward a disguise, and release to select it. Escape cancels. [Mouse disguise wheel settings](docs/mouse-disguise-wheel.md)
 - By default Left and right click are bound to Q + E.  Edit the ini file to change these or adjust your in game mappings accordingly.  Use virtual keycodes in ini https://learn.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes
 
 ## Recent Changes

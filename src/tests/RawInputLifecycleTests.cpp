@@ -40,7 +40,7 @@ namespace
 			0, 0, 0, 0, HWND_MESSAGE, nullptr, GetModuleHandle(nullptr), nullptr);
 	}
 
-	bool IsMouseRegisteredTo(HWND expectedWindow)
+	bool IsMouseRegisteredTo(HWND expectedWindow, bool capturesLegacy = true)
 	{
 		UINT deviceCount = 0;
 		if (GetRegisteredRawInputDevices(nullptr, &deviceCount, sizeof(RAWINPUTDEVICE)) == static_cast<UINT>(-1))
@@ -57,7 +57,8 @@ namespace
 
 		for (const auto& device : devices)
 		{
-			if (device.usUsagePage == 1 && device.usUsage == 2 && device.hwndTarget == expectedWindow)
+			if (device.usUsagePage == 1 && device.usUsage == 2 && device.hwndTarget == expectedWindow &&
+				((device.dwFlags & RIDEV_NOLEGACY) == RIDEV_NOLEGACY) == capturesLegacy)
 			{
 				return true;
 			}
@@ -124,11 +125,28 @@ namespace
 		DestroyWindow(replacement);
 		return passed;
 	}
+
+	bool ObservesMouseWithoutTakingLegacyInput()
+	{
+		RawInput input([](int, int) {}, [](bool) {}, [](unsigned short) {});
+		HWND target = CreateTestWindow();
+		input.SetTargetWindow(target);
+		input.SetObserverEnabled(true);
+		bool passed = Require(IsMouseRegisteredTo(target, false), "wheel input preserves legacy mouse messages");
+		input.Update(true);
+		passed = Require(IsMouseRegisteredTo(target), "camera capture takes precedence over observation") && passed;
+		input.DisableCapture();
+		passed = Require(IsMouseRegisteredTo(target, false), "F8 restores the wheel-only registration") && passed;
+		input.SetObserverEnabled(false);
+		passed = Require(!IsMouseRegisteredTo(target, false), "losing focus removes wheel-only registration") && passed;
+		DestroyWindow(target);
+		return passed;
+	}
 }
 
 int main()
 {
-	if (!RegistersToPersistentGameWindow() || !RetargetsAfterWindowReplacement())
+	if (!RegistersToPersistentGameWindow() || !RetargetsAfterWindowReplacement() || !ObservesMouseWithoutTakingLegacyInput())
 	{
 		return 1;
 	}

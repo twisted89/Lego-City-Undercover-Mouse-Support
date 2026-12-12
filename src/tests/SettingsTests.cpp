@@ -30,6 +30,32 @@ namespace
 int main()
 {
 	using namespace lcu_config;
+	const auto wheelDefaults = LoadSettings({});
+	Check(wheelDefaults.mouseDisguiseWheelEnabled, "mouse disguise wheel is enabled by default");
+	Check(wheelDefaults.mouseDisguiseWheelButton == DisguiseWheelButton::Middle, "middle mouse opens the wheel by default");
+	CheckNear(wheelDefaults.mouseDisguiseWheelSensitivity, 1.0f, "default wheel sensitivity");
+	CheckNear(wheelDefaults.mouseDisguiseWheelHysteresisDegrees, 5.0f, "default wheel hysteresis");
+	mINI::INIStructure wheelIni;
+	wheelIni["disguisewheel"]["MouseDisguiseWheelEnabled"] = "0";
+	wheelIni["disguisewheel"]["MouseDisguiseWheelButton"] = " Off ";
+	wheelIni["disguisewheel"]["MouseDisguiseWheelDeadZone"] = "32";
+	wheelIni["disguisewheel"]["MouseDisguiseWheelSensitivity"] = "2.25";
+	wheelIni["disguisewheel"]["MouseDisguiseWheelHysteresisDegrees"] = "0";
+	const auto wheel = LoadSettings(wheelIni);
+	Check(!wheel.mouseDisguiseWheelEnabled && wheel.mouseDisguiseWheelButton == DisguiseWheelButton::Off,
+		"mouse activation and the global feature can be disabled");
+	CheckNear(wheel.mouseDisguiseWheelDeadZone, 32.0f, "wheel dead zone can be configured");
+	CheckNear(wheel.mouseDisguiseWheelSensitivity, 2.25f, "wheel sensitivity can be configured");
+	CheckNear(wheel.mouseDisguiseWheelHysteresisDegrees, 0.0f, "zero wheel hysteresis is valid");
+	wheelIni["disguisewheel"]["MouseDisguiseWheelButton"] = "X2";
+	wheelIni["disguisewheel"]["MouseDisguiseWheelDeadZone"] = "-1";
+	wheelIni["disguisewheel"]["MouseDisguiseWheelSensitivity"] = "nan";
+	wheelIni["disguisewheel"]["MouseDisguiseWheelHysteresisDegrees"] = "45";
+	const auto invalidWheel = LoadSettings(wheelIni);
+	Check(invalidWheel.mouseDisguiseWheelButton == DisguiseWheelButton::X2, "side button is supported");
+	CheckNear(invalidWheel.mouseDisguiseWheelDeadZone, wheelDefaults.mouseDisguiseWheelDeadZone, "invalid wheel dead zone falls back");
+	CheckNear(invalidWheel.mouseDisguiseWheelSensitivity, 1.0f, "nonfinite wheel sensitivity falls back");
+	CheckNear(invalidWheel.mouseDisguiseWheelHysteresisDegrees, 5.0f, "excessive hysteresis falls back");
 
 	unsigned short key = 0;
 	Check(ParseKeyboardKey("F9", key) && key == 0x78, "F9 parses as a friendly name");

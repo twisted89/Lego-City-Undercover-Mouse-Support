@@ -15,6 +15,15 @@ namespace lcu_config
 	constexpr int DefaultWindowHeight = 720;
 	constexpr float SensitivityAdjustmentStep = 0.001f;
 	constexpr float MinimumSensitivity = 0.001f;
+	constexpr float DefaultMouseDisguiseWheelDeadZone = 24.0f;
+
+	enum class DisguiseWheelButton
+	{
+		Off,
+		Middle,
+		X1,
+		X2
+	};
 
 	enum class WindowSizingMode
 	{
@@ -34,6 +43,11 @@ namespace lcu_config
 		bool minimapCompass = true;
 		bool minimapNorthUp = false;
 		unsigned short minimapNorthUpToggleKey = DefaultMinimapNorthUpToggleKey;
+		bool mouseDisguiseWheelEnabled = true;
+		DisguiseWheelButton mouseDisguiseWheelButton = DisguiseWheelButton::Middle;
+		float mouseDisguiseWheelSensitivity = 1.0f;
+		float mouseDisguiseWheelDeadZone = DefaultMouseDisguiseWheelDeadZone;
+		float mouseDisguiseWheelHysteresisDegrees = 5.0f;
 	};
 
 	bool ParseKeyboardKey(const std::string& value, unsigned short& virtualKey);

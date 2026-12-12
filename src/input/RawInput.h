@@ -20,6 +20,7 @@ public:
 	// WndProc so the game retains its normal message handling.
 	void HandleRawInput(WPARAM wParam, LPARAM lParam);
 	void Update(bool enable);
+	void SetObserverEnabled(bool enable);
 	void DisableCapture();
 	bool Init();
 
@@ -31,7 +32,8 @@ private:
 	SP_DEVINFO_DATA* get_devinfo_data(const char* instanceId);
 	char* get_dev_name_by_instance(const char* devinstance);
 	void init_device(const RAWINPUTDEVICELIST* dev);
-	bool register_raw_input(bool enable);
+	bool register_raw_input(DWORD flags);
+	void UpdateRegistration();
 	void rawinput_quit();
 
 private:
@@ -53,7 +55,10 @@ private:
 	size_t nb_devinfos;
 	mouseDevice* m_mice;
 	size_t nb_mice;
-	bool m_registered;
+	DWORD m_registrationFlags;
+	bool m_captureRequested = false;
+	bool m_observeRequested = false;
+	bool m_initialized = false;
 	HWND m_targetWindow;
 	std::mutex m_updateMutex;
 	std::mutex m_registrationMutex;

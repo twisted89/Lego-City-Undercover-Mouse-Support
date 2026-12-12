@@ -14,6 +14,7 @@
 #include "Settings.h"
 #include "RedBrickHooks.h"
 #include "MinimapHooks.h"
+#include "MouseDisguiseWheelHooks.h"
 #include "ini.h"
 
 #include <fstream>
@@ -378,6 +379,10 @@ static void ToggleWindowMode(HWND window)
 
 static void OnMouseInput(int mx, int my)
 {
+	if (lcu_disguise_wheel::RouteMouseMove(mx, my))
+	{
+		return;
+	}
 	std::lock_guard<std::mutex> lock(mouseInputMutex);
 	mouseInput.AddDelta(mx, my);
 }
@@ -387,7 +392,7 @@ static void OnMouseInput(int mx, int my)
 static void OnMouseScroll(bool up)
 {
 	std::lock_guard<std::mutex> lock(mouseInputMutex);
-	if (mouseInput.accepting)
+	if (mouseInput.accepting && !(lcu_disguise_wheel::RoutingState() & 1))
 	{
 		distance += up ? -0.1f : 0.1f;
 	}
@@ -409,6 +414,7 @@ static void SendButton(unsigned short key, bool down)
 
 static void OnMouseButton(unsigned short buttonFlags)
 {
+	lcu_disguise_wheel::HandleMouseButtons(buttonFlags);
 	std::lock_guard<std::mutex> lock(mouseInputMutex);
 	if (!mouseInput.accepting)
 	{
@@ -545,9 +551,24 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam) {
 	// worker thread. The game's own window supplies that stable target, and this
 	// existing hook lets us consume WM_INPUT without owning another message queue.
 	input.SetTargetWindow(hWnd);
+	static HWND wheelInputWindow = nullptr;
+	if (lcu_disguise_wheel::IsInstalled() && (wheelInputWindow != hWnd || Msg == WM_ACTIVATE))
+	{
+		wheelInputWindow = hWnd;
+		const bool focused = Msg == WM_ACTIVATE ? LOWORD(wParam) != WA_INACTIVE : GetForegroundWindow() == hWnd;
+		lcu_disguise_wheel::SetFocused(focused);
+		input.SetObserverEnabled(focused && input.Init());
+	}
 	if (Msg == WM_INPUT)
 	{
 		input.HandleRawInput(wParam, lParam);
+	}
+	const bool keyDown = Msg == WM_KEYDOWN || Msg == WM_SYSKEYDOWN;
+	const bool keyUp = Msg == WM_KEYUP || Msg == WM_SYSKEYUP;
+	const bool firstPress = keyDown && (static_cast<std::uintptr_t>(lParam) & (1ULL << 30)) == 0;
+	if ((keyDown || keyUp) && wParam == VK_ESCAPE && lcu_disguise_wheel::HandleEscape(keyDown, firstPress))
+	{
+		return 0;
 	}
 
 	const bool isWindowToggleKey = wParam == configSettings.windowToggleKey;
@@ -562,9 +583,6 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam) {
 	{
 		return 0;
 	}
-	const bool keyDown = Msg == WM_KEYDOWN || Msg == WM_SYSKEYDOWN;
-	const bool keyUp = Msg == WM_KEYUP || Msg == WM_SYSKEYUP;
-	const bool firstPress = keyDown && (static_cast<std::uintptr_t>(lParam) & (1ULL << 30)) == 0;
 	const bool handledMinimapKey = (keyDown || keyUp) && configSettings.minimapNorthUpToggleKey != 0 &&
 		wParam == configSettings.minimapNorthUpToggleKey && lcu_minimap::HandleOrientationToggleKey(firstPress);
 
@@ -604,6 +622,20 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam) {
 void __fastcall UpdateCamDetour(__int64 a1, float* camPos, float* playerPos , float a4, int a5, int a6, char a7, char a8, __int64 a9)
 {
 	const std::uint64_t currentTick = GetTickCount64();
+	static std::uint64_t lastWheelRoutingState = 0;
+	const std::uint64_t wheelRoutingState = lcu_disguise_wheel::RoutingState();
+	if (wheelRoutingState != lastWheelRoutingState)
+	{
+		lastWheelRoutingState = wheelRoutingState;
+		ClearMouseCameraInput();
+		needsCameraResync = true;
+	}
+	if (wheelRoutingState & 1)
+	{
+		lastCameraUpdateTick = currentTick;
+		fpUpdateCam(a1, camPos, playerPos, a4, a5, a6, a7, a8, a9);
+		return;
+	}
 	if (mouse_camera::HasCameraUpdateGap(lastCameraUpdateTick, currentTick, MaximumCameraUpdateGapMs))
 	{
 		// Loading and fast travel stop this hook long enough to make accumulated mouse
@@ -791,6 +823,16 @@ static constexpr char MinimapConfigTemplate[] =
 	"; Switch minimap orientation during gameplay. Use off to disable the shortcut.\n"
 	"MinimapNorthUpToggle=F10\n";
 
+static constexpr char DisguiseWheelConfigTemplate[] =
+	"[disguisewheel]\n"
+	"MouseDisguiseWheelEnabled=true\n"
+	"; Hold Middle, X1 or X2 to open the wheel. Use off for the game's wheel key only.\n"
+	"MouseDisguiseWheelButton=Middle\n"
+	"MouseDisguiseWheelSensitivity=1.0\n"
+	"; Central dead zone in scaled raw mouse counts.\n"
+	"MouseDisguiseWheelDeadZone=24\n"
+	"MouseDisguiseWheelHysteresisDegrees=5\n";
+
 
 
 static bool AppendMissingConfigSections(const mINI::INIStructure& ini)
@@ -800,7 +842,8 @@ static bool AppendMissingConfigSections(const mINI::INIStructure& ini)
 	const bool needsMouseSection = !ini.has("mouse");
 	const bool needsWindowSection = !ini.has("window");
 	const bool needsMinimapSection = !ini.has("minimap");
-	if (!needsMouseSection && !needsWindowSection && !needsMinimapSection)
+	const bool needsDisguiseWheelSection = !ini.has("disguisewheel");
+	if (!needsMouseSection && !needsWindowSection && !needsMinimapSection && !needsDisguiseWheelSection)
 	{
 		return true;
 	}
@@ -824,6 +867,10 @@ static bool AppendMissingConfigSections(const mINI::INIStructure& ini)
 	if (needsMinimapSection)
 	{
 		configFile << "\n" << MinimapConfigTemplate;
+	}
+	if (needsDisguiseWheelSection)
+	{
+		configFile << "\n" << DisguiseWheelConfigTemplate;
 	}
 	configFile.flush();
 	if (!configFile.good())
@@ -868,7 +915,7 @@ static bool EnsureConfigFile()
 	}
 
 	newFile << ConfigHeaderTemplate << "\n" << MouseConfigTemplate << "\n" <<
-		WindowConfigTemplate << "\n" << MinimapConfigTemplate;
+		WindowConfigTemplate << "\n" << MinimapConfigTemplate << "\n" << DisguiseWheelConfigTemplate;
 	newFile.flush();
 	if (!newFile.good())
 	{
@@ -1082,6 +1129,7 @@ namespace
 			minHookInitialized = false;
 			lcu_red_bricks::ReleaseHooks();
 			lcu_minimap::ReleaseHooks();
+			lcu_disguise_wheel::ReleaseHooks();
 		}
 		if (originalProxy.handle)
 		{
@@ -1249,6 +1297,7 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD reason, LPVOID reserved)
 				{
 					lcu_minimap::InstallHooks(moduleBase, configSettings.minimapCompass,
 						configSettings.minimapNorthUp, configSettings.minimapNorthUpToggleKey != 0);
+					lcu_disguise_wheel::InstallHooks(moduleBase, configSettings);
 				}
 			}
 			if (status != MH_OK)

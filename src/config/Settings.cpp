@@ -176,6 +176,15 @@ namespace lcu_config
 			}
 			return fallback;
 		}
+
+		float ReadFloat(const std::string& value, float fallback, float minimum, float maximum)
+		{
+			const char* start = value.c_str();
+			char* end = nullptr;
+			const float parsed = std::strtof(start, &end);
+			return end != start && *end == '\0' && std::isfinite(parsed) &&
+				parsed >= minimum && parsed <= maximum ? parsed : fallback;
+		}
 	}
 
 	bool ParseKeyboardKey(const std::string& value, unsigned short& virtualKey)
@@ -267,6 +276,27 @@ namespace lcu_config
 	Settings LoadSettings(const mINI::INIStructure& ini)
 	{
 		Settings settings;
+		if (ini.has("disguisewheel"))
+		{
+			const auto wheel = ini.get("disguisewheel");
+			settings.mouseDisguiseWheelEnabled = ReadBool(wheel.get("MouseDisguiseWheelEnabled"), true);
+			settings.mouseDisguiseWheelSensitivity = ReadFloat(wheel.get("MouseDisguiseWheelSensitivity"), 1.0f, 0.001f, 100.0f);
+			settings.mouseDisguiseWheelDeadZone = ReadFloat(wheel.get("MouseDisguiseWheelDeadZone"), DefaultMouseDisguiseWheelDeadZone, 1.0f, 4096.0f);
+			settings.mouseDisguiseWheelHysteresisDegrees = ReadFloat(wheel.get("MouseDisguiseWheelHysteresisDegrees"), 5.0f, 0.0f, 22.5f);
+			const auto button = NormalizeKeyName(wheel.get("MouseDisguiseWheelButton"));
+			if (button == "OFF")
+			{
+				settings.mouseDisguiseWheelButton = DisguiseWheelButton::Off;
+			}
+			else if (button == "X1")
+			{
+				settings.mouseDisguiseWheelButton = DisguiseWheelButton::X1;
+			}
+			else if (button == "X2")
+			{
+				settings.mouseDisguiseWheelButton = DisguiseWheelButton::X2;
+			}
+		}
 		if (ini.has("minimap"))
 		{
 			const auto minimap = ini.get("minimap");

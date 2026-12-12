@@ -170,6 +170,7 @@
     <ClCompile Include="src\game\RedBrickHooks.cpp" />
     <ClCompile Include="src\game\MinimapCompass.cpp" />
     <ClCompile Include="src\game\MinimapHooks.cpp" />
+    <ClCompile Include="src\game\MouseDisguiseWheelHooks.cpp" />
     <ClCompile Include="src\steam_proxy\ProxyLoader.cpp" />
     <ClCompile Include="src\camera\MouseCameraState.cpp" />
     <ClCompile Include="src\config\Settings.cpp" />
@@ -181,6 +182,7 @@
     <ClCompile Include="src\third_party\minhook\hook.c" />
     <ClCompile Include="src\third_party\minhook\trampoline.c" />
     <ClCompile Include="src\input\RawInput.cpp" />
+    <ClCompile Include="src\input\MouseDisguiseWheel.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\third_party\mini\ini.h" />
@@ -198,10 +200,12 @@
     <ClInclude Include="src\game\RedBrickHooks.h" />
     <ClInclude Include="src\game\MinimapCompass.h" />
     <ClInclude Include="src\game\MinimapHooks.h" />
+    <ClInclude Include="src\game\MouseDisguiseWheelHooks.h" />
     <ClInclude Include="src\camera\Vector3.h" />
     <ClInclude Include="src\steam_proxy\Proxy.h" />
     <ClInclude Include="src\steam_proxy\ProxyLoader.h" />
     <ClInclude Include="src\input\RawInput.h" />
+    <ClInclude Include="src\input\MouseDisguiseWheel.h" />
   </ItemGroup>
   <ItemGroup>
     <MASM Include="src\steam_proxy\steam_api64.asm" />
@@ -215,6 +219,8 @@
     <None Include="src\tests\RawInputLifecycleTests.cpp" />
     <None Include="src\tests\SettingsTests.cpp" />
     <None Include="src\tests\MinimapCompassTests.cpp" />
+    <None Include="src\tests\MouseDisguiseWheelTests.cpp" />
+    <None Include="src\tests\MouseDisguiseWheelNativeTests.cpp" />
     <None Include="src\tests\RedBrickPreferencesTests.cpp" />
   </ItemGroup>
   <ItemDefinitionGroup Condition="'$(Platform)'=='x64'">

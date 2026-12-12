@@ -15,7 +15,7 @@ RawInput::RawInput(std::function<void(int x, int y)> moveCallback,
 	nb_devinfos(0),
 	m_mice(nullptr),
 	nb_mice(0),
-	m_registered(false),
+	m_registrationFlags(RIDEV_REMOVE),
 	m_targetWindow(nullptr)
 {
 }
@@ -297,7 +297,7 @@ void RawInput::init_device(const RAWINPUTDEVICELIST* dev) {
 
 void RawInput::rawinput_quit() {
 
-	register_raw_input(0);
+	register_raw_input(RIDEV_REMOVE);
 	for (int i = 0; i < nb_mice; ++i) {
 		free(m_mice[i].name);
 	}
@@ -306,26 +306,26 @@ void RawInput::rawinput_quit() {
 	nb_mice = 0;
 }
 
-bool RawInput::register_raw_input(bool enable) {
+bool RawInput::register_raw_input(DWORD flags) {
 	std::lock_guard<std::mutex> lock(m_registrationMutex);
 
-	if (m_registered == enable) {
+	if (m_registrationFlags == flags) {
 		return false;
 	}
+	const bool enable = flags != RIDEV_REMOVE;
 	if (enable && (m_targetWindow == nullptr || !IsWindow(m_targetWindow)))
 	{
 		printf("Raw input target unavailable");
 		return false;
 	}
 
-	DWORD dwFlags = enable ? (RIDEV_NOLEGACY | RIDEV_EXINPUTSINK) : RIDEV_REMOVE;
 	HWND hwndTarget = enable ? m_targetWindow : nullptr;
 
 	RAWINPUTDEVICE rid[] = {
 		{
 			HID_USAGE_PAGE_GENERIC,
 			HID_USAGE_GENERIC_MOUSE,
-			dwFlags,
+			flags,
 			hwndTarget
 		}
 	};
@@ -335,15 +335,14 @@ bool RawInput::register_raw_input(bool enable) {
 		return false;
 	}
 
-	m_registered = enable;
+	m_registrationFlags = flags;
 
 	return true;
 }
 
 void RawInput::DisableCapture()
 {
-	std::lock_guard<std::mutex> lock(m_updateMutex);
-	register_raw_input(false);
+	Update(false);
 }
 
 void RawInput::SetTargetWindow(HWND window)
@@ -356,28 +355,55 @@ void RawInput::SetTargetWindow(HWND window)
 
 	// A registration is tied to its HWND. Remove it before changing targets so a
 	// destroyed/replaced game window can never leave capture bound to a stale handle.
-	register_raw_input(false);
+	register_raw_input(RIDEV_REMOVE);
 	m_targetWindow = IsWindow(window) ? window : nullptr;
+	if (m_observeRequested)
+	{
+		UpdateRegistration();
+	}
 }
 
 void RawInput::Update(bool capture) {
 	std::lock_guard<std::mutex> lock(m_updateMutex);
+	m_captureRequested = capture;
+	UpdateRegistration();
+}
 
-	if (capture && (m_targetWindow == nullptr || !IsWindow(m_targetWindow)))
+void RawInput::SetObserverEnabled(bool enable)
+{
+	std::lock_guard<std::mutex> lock(m_updateMutex);
+	m_observeRequested = enable;
+	UpdateRegistration();
+}
+
+void RawInput::UpdateRegistration()
+{
+	if (m_targetWindow == nullptr || !IsWindow(m_targetWindow))
 	{
 		// Never keep a successful-registration bit for a window Windows has destroyed.
 		// WndProc will provide the replacement HWND before capture can resume.
-		register_raw_input(false);
+		register_raw_input(RIDEV_REMOVE);
 		m_targetWindow = nullptr;
 		return;
 	}
 
-	register_raw_input(capture);
+	if (m_captureRequested)
+	{
+		register_raw_input(RIDEV_NOLEGACY | RIDEV_EXINPUTSINK);
+	}
+	else
+	{
+		register_raw_input(m_observeRequested ? 0 : RIDEV_REMOVE);
+	}
 }
 
 bool RawInput::Init()
 {
 	std::lock_guard<std::mutex> lock(m_updateMutex);
+	if (m_initialized)
+	{
+		return true;
+	}
 
 	if (!get_devinfos()) {
 		return false;
@@ -410,5 +436,6 @@ bool RawInput::Init()
 		return false;
 	}
 
+	m_initialized = true;
 	return true;
 }

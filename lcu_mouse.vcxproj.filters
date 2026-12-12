@@ -60,10 +60,16 @@
     <ClCompile Include="src\game\MinimapHooks.cpp">
       <Filter>src\game</Filter>
     </ClCompile>
+    <ClCompile Include="src\game\MouseDisguiseWheelHooks.cpp">
+      <Filter>src\game</Filter>
+    </ClCompile>
     <ClCompile Include="src\steam_proxy\ProxyLoader.cpp">
       <Filter>src\steam_proxy</Filter>
     </ClCompile>
     <ClCompile Include="src\input\RawInput.cpp">
+      <Filter>src\input</Filter>
+    </ClCompile>
+    <ClCompile Include="src\input\MouseDisguiseWheel.cpp">
       <Filter>src\input</Filter>
     </ClCompile>
     <ClCompile Include="src\third_party\minhook\buffer.c">
@@ -101,10 +107,16 @@
     <ClInclude Include="src\game\MinimapHooks.h">
       <Filter>src\game</Filter>
     </ClInclude>
+    <ClInclude Include="src\game\MouseDisguiseWheelHooks.h">
+      <Filter>src\game</Filter>
+    </ClInclude>
     <ClInclude Include="src\camera\Vector3.h">
       <Filter>src\camera</Filter>
     </ClInclude>
     <ClInclude Include="src\input\RawInput.h">
+      <Filter>src\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\input\MouseDisguiseWheel.h">
       <Filter>src\input</Filter>
     </ClInclude>
     <ClInclude Include="src\steam_proxy\Proxy.h">
@@ -166,6 +178,12 @@
       <Filter>src\tests</Filter>
     </None>
     <None Include="src\tests\SettingsTests.cpp">
+      <Filter>src\tests</Filter>
+    </None>
+    <None Include="src\tests\MouseDisguiseWheelTests.cpp">
+      <Filter>src\tests</Filter>
+    </None>
+    <None Include="src\tests\MouseDisguiseWheelNativeTests.cpp">
       <Filter>src\tests</Filter>
     </None>
     <None Include="src\tests\RedBrickPreferencesTests.cpp">
