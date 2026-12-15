@@ -10,7 +10,7 @@
 - Toggle fullscreen / windowed mode.
 - Persistent state for Red Brick extras (no more setting them every game!)
 - The minimap now has the cardinal directions: N, S, E, W
-- Toggle to lock the minimap into a "North is up" state
+- The minimap can be toggled to lock it into a "North is always up" state
 
 
 ## Installation
