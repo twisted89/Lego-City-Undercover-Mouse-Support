@@ -171,8 +171,10 @@
     <ClCompile Include="src\game\MinimapCompass.cpp" />
     <ClCompile Include="src\game\MinimapHooks.cpp" />
     <ClCompile Include="src\game\MouseDisguiseWheelHooks.cpp" />
+    <ClCompile Include="src\game\ScannerModeHooks.cpp" />
     <ClCompile Include="src\steam_proxy\ProxyLoader.cpp" />
     <ClCompile Include="src\camera\MouseCameraState.cpp" />
+    <ClCompile Include="src\camera\ScannerModeState.cpp" />
     <ClCompile Include="src\config\Settings.cpp" />
     <ClCompile Include="src\config\RedBrickPreferences.cpp" />
     <ClCompile Include="src\camera\Vector3.cpp" />
@@ -195,9 +197,11 @@
     <ClInclude Include="src\third_party\minhook\MinHook.h" />
     <ClInclude Include="src\third_party\minhook\trampoline.h" />
     <ClInclude Include="src\camera\MouseCameraState.h" />
+    <ClInclude Include="src\camera\ScannerModeState.h" />
     <ClInclude Include="src\config\Settings.h" />
     <ClInclude Include="src\config\RedBrickPreferences.h" />
     <ClInclude Include="src\game\RedBrickHooks.h" />
+    <ClInclude Include="src\game\ScannerModeHooks.h" />
     <ClInclude Include="src\game\MinimapCompass.h" />
     <ClInclude Include="src\game\MinimapHooks.h" />
     <ClInclude Include="src\game\MouseDisguiseWheelHooks.h" />
@@ -216,6 +220,7 @@
     <None Include="src\tests\ProxyLoaderTests.cpp" />
     <None Include="src\tests\HookStartupTests.cpp" />
     <None Include="src\tests\MouseCameraStateTests.cpp" />
+    <None Include="src\tests\ScannerModeStateTests.cpp" />
     <None Include="src\tests\RawInputLifecycleTests.cpp" />
     <None Include="src\tests\SettingsTests.cpp" />
     <None Include="src\tests\MinimapCompassTests.cpp" />

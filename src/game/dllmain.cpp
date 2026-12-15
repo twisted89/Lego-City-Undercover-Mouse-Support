@@ -13,6 +13,7 @@
 #include "MouseCameraState.h"
 #include "Settings.h"
 #include "RedBrickHooks.h"
+#include "ScannerModeHooks.h"
 #include "MinimapHooks.h"
 #include "MouseDisguiseWheelHooks.h"
 #include "ini.h"
@@ -655,8 +656,11 @@ void __fastcall UpdateCamDetour(__int64 a1, float* camPos, float* playerPos , fl
 	}
 
 	const bool positionsValid = camPos != nullptr && playerPos != nullptr;
+	// Modal scanners use the same inactive path as focus/F8 changes. Repeating
+	// this gate every scanner frame keeps resynchronization armed without changing
+	// DesiredState, so an F8 choice made before or during scanning remains intact.
 	const bool baseActive = mouse_camera::IsMouseCameraActive(
-		desired, lastDesiredStateRevision, true, positionsValid);
+		desired, lastDesiredStateRevision, !lcu_scanner::IsModalScanActive(), positionsValid);
 	if (!baseActive)
 	{
 		needsCameraResync = true;
@@ -691,8 +695,11 @@ void __fastcall UpdateCamDetour(__int64 a1, float* camPos, float* playerPos , fl
 		SuspendMouseCameraInput();
 		fpUpdateCam(a1, camPos, playerPos, a4, a5, a6, a7, a8, a9);
 		desired = desiredState.Get();
+		// The original update may enter or leave a scanner, so every post-call
+		// decision reads the published lifecycle state again instead of caching it.
 		const bool baseStillActive = mouse_camera::IsMouseCameraActive(
-			desired, lastDesiredStateRevision, true, camPos != nullptr && playerPos != nullptr);
+			desired, lastDesiredStateRevision, !lcu_scanner::IsModalScanActive(),
+			camPos != nullptr && playerPos != nullptr);
 		if (!baseStillActive)
 		{
 			// The next update must observe and handle this newer transition itself.
@@ -731,7 +738,8 @@ void __fastcall UpdateCamDetour(__int64 a1, float* camPos, float* playerPos , fl
 			const bool modeStillAllowed = isFirstPerson != nullptr && cameraModeGate.AllowsCamera(
 				*isFirstPerson != 0, HasUsableOrbit(camPos, playerPos));
 			if (mouse_camera::IsMouseCameraActive(desired, lastDesiredStateRevision,
-				true, camPos != nullptr && playerPos != nullptr) && modeStillAllowed)
+				!lcu_scanner::IsModalScanActive(),
+				camPos != nullptr && playerPos != nullptr) && modeStillAllowed)
 			{
 				needsCameraResync = false;
 			}
@@ -758,7 +766,8 @@ void __fastcall UpdateCamDetour(__int64 a1, float* camPos, float* playerPos , fl
 	const bool modeStillAllowed = isFirstPerson != nullptr && cameraModeGate.AllowsCamera(
 		*isFirstPerson != 0, HasUsableOrbit(camPos, playerPos));
 	const bool stillActive = mouse_camera::IsMouseCameraActive(
-		desired, lastDesiredStateRevision, true, camPos != nullptr && playerPos != nullptr) && modeStillAllowed;
+		desired, lastDesiredStateRevision, !lcu_scanner::IsModalScanActive(),
+		camPos != nullptr && playerPos != nullptr) && modeStillAllowed;
 	if (!stillActive)
 	{
 		needsCameraResync = true;
@@ -1128,6 +1137,7 @@ namespace
 			}
 			minHookInitialized = false;
 			lcu_red_bricks::ReleaseHooks();
+			lcu_scanner::ReleaseHooks();
 			lcu_minimap::ReleaseHooks();
 			lcu_disguise_wheel::ReleaseHooks();
 		}
@@ -1278,6 +1288,10 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD reason, LPVOID reserved)
 				}
 				if (status == MH_OK)
 				{
+					status = lcu_scanner::PrepareHooks(moduleBase);
+				}
+				if (status == MH_OK)
+				{
 					status = lcu_red_bricks::PrepareHooks(moduleBase, modDirectory);
 				}
 				// Create every hook before enabling any. Roll back on partial initialization.
@@ -1288,6 +1302,10 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD reason, LPVOID reserved)
 				if (status == MH_OK)
 				{
 					status = MH_EnableHook(wndProcFP);
+				}
+				if (status == MH_OK)
+				{
+					status = lcu_scanner::EnableHooks();
 				}
 				if (status == MH_OK)
 				{

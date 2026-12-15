@@ -8,11 +8,14 @@
 namespace
 {
 	std::string scenario;
+	constexpr int CoreHookCount = 4;
 	int createdHooks = 0;
 	int enableCalls = 0;
 	int activeHooks = 0;
 	int cleanupCalls = 0;
 	bool cleanupFails = false;
+	LPVOID hookTargets[CoreHookCount] = {};
+	LPVOID hookDetours[CoreHookCount] = {};
 
 	void Check(bool condition, const char* message)
 	{
@@ -97,6 +100,72 @@ namespace
 		Check(mouseInput.accepting, "the next update applies the previously unhandled re-enable");
 		DestroyWindow(window);
 	}
+
+	void CheckModalScannerLifecycle()
+	{
+		const HWND window = CreateWindowExW(0, L"STATIC", L"Scanner test", 0,
+			0, 0, 0, 0, HWND_MESSAGE, nullptr, GetModuleHandleW(nullptr), nullptr);
+		Check(window != nullptr, "the scanner test needs a valid window");
+		fpWndProc = DefWindowProcW;
+		fpUpdateCam = LeaveCameraPositionsUnchanged;
+		int gameFirstPerson = 0;
+		isFirstPerson = &gameFirstPerson;
+		initialised = true;
+		float camPos[] = { -1.0f, 1.0f, -1.0f };
+		float playerPos[] = { 0.0f, 0.0f, 0.0f };
+		const auto updateCamera = [&]
+		{
+			lastCameraUpdateTick = GetTickCount64();
+			UpdateCamDetour(0, camPos, playerPos, 0.0f, 0, 0, 0, 0, 0);
+		};
+
+		// Core hook order is part of startup ownership: camera and window first,
+		// followed by the common scanner activation and deactivation routines.
+		using ScannerTransition = void(__fastcall*)(void*);
+		const auto activateScanner = reinterpret_cast<ScannerTransition>(hookDetours[2]);
+		const auto deactivateScanner = reinterpret_cast<ScannerTransition>(hookDetours[3]);
+		Check(activateScanner != nullptr && deactivateScanner != nullptr,
+			"scanner detours must be recorded after camera and window detours");
+
+		// A native mode object begins with its vtable pointer. Using the supported
+		// executable's PhysicalMode vtable reproduces criminal-scanner activation.
+		std::uintptr_t physicalModeObject = reinterpret_cast<std::uintptr_t>(
+			GetModuleHandleW(nullptr)) + 0xC8A0C8;
+		WndProc(window, WM_ACTIVATE, WA_ACTIVE, 0);
+		updateCamera();
+		Check(mouseInput.accepting, "ordinary gameplay accepts mouse input before scanning");
+
+		activateScanner(&physicalModeObject);
+		Check(lcu_scanner::IsModalScanActive(),
+			"physical scanner activation publishes modal scanning");
+		updateCamera();
+		Check(!mouseInput.accepting, "modal scanning suspends mouse-camera input");
+		Check(desiredState.Get().enabled,
+			"scanner suspension preserves the user's enabled preference");
+
+		deactivateScanner(&physicalModeObject);
+		Check(!lcu_scanner::IsModalScanActive(),
+			"physical scanner teardown removes modal scanning");
+		updateCamera();
+		Check(mouseInput.accepting,
+			"first post-scan update rebases and restores mouse-camera input");
+
+		activateScanner(&physicalModeObject);
+		updateCamera();
+		WndProc(window, WM_KEYDOWN, configSettings.mouseToggleKey, 0);
+		Check(!desiredState.Get().enabled, "F8 still changes the preference during scanning");
+		deactivateScanner(&physicalModeObject);
+		updateCamera();
+		Check(!mouseInput.accepting,
+			"scanner teardown does not override an F8 disable made during scanning");
+
+		// Leave one object published so DLL teardown proves that ReleaseHooks()
+		// clears stale scanner state after MinHook has removed every detour.
+		activateScanner(&physicalModeObject);
+		Check(lcu_scanner::IsModalScanActive(),
+			"teardown test leaves a modal scanner published");
+		DestroyWindow(window);
+	}
 }
 
 namespace lcu_proxy
@@ -133,11 +202,16 @@ extern "C" MH_STATUS WINAPI MH_Initialize()
 		scenario == "already-initialized" ? MH_ERROR_ALREADY_INITIALIZED : MH_OK;
 }
 
-extern "C" MH_STATUS WINAPI MH_CreateHook(LPVOID, LPVOID, LPVOID* original)
+extern "C" MH_STATUS WINAPI MH_CreateHook(LPVOID target, LPVOID detour, LPVOID* original)
 {
+	Check(createdHooks < CoreHookCount, "startup created an unexpected core hook");
+	hookTargets[createdHooks] = target;
+	hookDetours[createdHooks] = detour;
 	++createdHooks;
 	if ((scenario == "create-first-failure" && createdHooks == 1) ||
-		(scenario == "create-second-failure" && createdHooks == 2))
+		(scenario == "create-second-failure" && createdHooks == 2) ||
+		(scenario == "create-third-failure" && createdHooks == 3) ||
+		(scenario == "create-fourth-failure" && createdHooks == 4))
 	{
 		return MH_ERROR_UNSUPPORTED_FUNCTION;
 	}
@@ -145,14 +219,18 @@ extern "C" MH_STATUS WINAPI MH_CreateHook(LPVOID, LPVOID, LPVOID* original)
 	return MH_OK;
 }
 
-extern "C" MH_STATUS WINAPI MH_EnableHook(LPVOID)
+extern "C" MH_STATUS WINAPI MH_EnableHook(LPVOID target)
 {
-	Check(createdHooks == 2, "both hooks must be created before enabling either");
+	Check(createdHooks == CoreHookCount, "all four core hooks must be created before enabling any");
+	Check(enableCalls < CoreHookCount && target == hookTargets[enableCalls],
+		"core hooks must be enabled in their creation order");
 	++enableCalls;
 	if ((scenario == "enable-first-failure" && enableCalls == 1) ||
 		(enableCalls == 2 && (scenario == "enable-second-failure" ||
 			scenario == "startup-log-failure" || scenario == "rollback-failure" ||
-			scenario == "rollback-log-failure")))
+			scenario == "rollback-log-failure")) ||
+		(scenario == "enable-third-failure" && enableCalls == 3) ||
+		(scenario == "enable-fourth-failure" && enableCalls == 4))
 	{
 		return MH_ERROR_MEMORY_PROTECT;
 	}
@@ -194,15 +272,24 @@ int main(int argc, char** argv)
 		Check(IsSupportedExecutable(), "test host must carry the supported-version fixture resource");
 		const bool attach = DllMain(GetModuleHandleW(nullptr), DLL_PROCESS_ATTACH, nullptr) != FALSE;
 		const bool successfulAttach = scenario == "success" || scenario == "detach-failure" ||
-			scenario == "termination-detach";
+			scenario == "termination-detach" || scenario == "modal-scanner-lifecycle";
 		Check(attach == successfulAttach, "attach result did not match injected startup outcome");
 		if (successfulAttach)
 		{
-			Check(activeHooks == 2 && minHookInitialized && modInitialized,
-				"successful attach must own both enabled hooks");
+			Check(activeHooks == CoreHookCount && minHookInitialized && modInitialized,
+				"successful attach must own all four enabled core hooks");
+			if (scenario == "modal-scanner-lifecycle")
+			{
+				CheckModalScannerLifecycle();
+			}
 			cleanupFails = scenario == "detach-failure";
 			DllMain(GetModuleHandleW(nullptr), DLL_PROCESS_DETACH,
 				scenario == "termination-detach" ? reinterpret_cast<LPVOID>(1) : nullptr);
+			if (scenario == "modal-scanner-lifecycle")
+			{
+				Check(!lcu_scanner::IsModalScanActive(),
+					"successful hook teardown clears published scanner state");
+			}
 		}
 		if (scenario == "termination-detach")
 		{

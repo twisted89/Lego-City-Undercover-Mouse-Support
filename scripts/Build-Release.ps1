@@ -20,6 +20,8 @@ Invoke-Checked msbuild.exe @('lcu_mouse.vcxproj','/t:Rebuild','/p:Configuration=
 $common = @('/nologo','/std:c++17','/EHsc','/W4','/MT','/DWIN32_LEAN_AND_MEAN','/FoRelease/obj/')
 Invoke-Checked cl.exe ($common + @('/WX','src/tests/MouseCameraStateTests.cpp','src/camera/MouseCameraState.cpp','/Fe:Release/obj/MouseCameraStateTests.exe'))
 Invoke-Checked './Release/obj/MouseCameraStateTests.exe' @()
+Invoke-Checked cl.exe ($common + @('/WX','src/tests/ScannerModeStateTests.cpp','src/camera/ScannerModeState.cpp','/Fe:Release/obj/ScannerModeStateTests.exe'))
+Invoke-Checked './Release/obj/ScannerModeStateTests.exe' @()
 Invoke-Checked cl.exe ($common + @('src/tests/RawInputLifecycleTests.cpp','src/input/RawInput.cpp','Setupapi.lib','User32.lib','/Fe:Release/obj/RawInputLifecycleTests.exe'))
 Invoke-Checked './Release/obj/RawInputLifecycleTests.exe' @()
 Invoke-Checked cl.exe ($common + @('/WX','/Isrc/third_party/mini','src/tests/SettingsTests.cpp','src/config/Settings.cpp','/Fe:Release/obj/SettingsTests.exe'))

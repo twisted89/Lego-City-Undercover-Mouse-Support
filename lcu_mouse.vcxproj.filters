@@ -39,6 +39,9 @@
     <ClCompile Include="src\camera\MouseCameraState.cpp">
       <Filter>src\camera</Filter>
     </ClCompile>
+    <ClCompile Include="src\camera\ScannerModeState.cpp">
+      <Filter>src\camera</Filter>
+    </ClCompile>
     <ClCompile Include="src\camera\Vector3.cpp">
       <Filter>src\camera</Filter>
     </ClCompile>
@@ -61,6 +64,9 @@
       <Filter>src\game</Filter>
     </ClCompile>
     <ClCompile Include="src\game\MouseDisguiseWheelHooks.cpp">
+      <Filter>src\game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\game\ScannerModeHooks.cpp">
       <Filter>src\game</Filter>
     </ClCompile>
     <ClCompile Include="src\steam_proxy\ProxyLoader.cpp">
@@ -92,6 +98,9 @@
     <ClInclude Include="src\camera\MouseCameraState.h">
       <Filter>src\camera</Filter>
     </ClInclude>
+    <ClInclude Include="src\camera\ScannerModeState.h">
+      <Filter>src\camera</Filter>
+    </ClInclude>
     <ClInclude Include="src\config\Settings.h">
       <Filter>src\config</Filter>
     </ClInclude>
@@ -99,6 +108,9 @@
       <Filter>src\config</Filter>
     </ClInclude>
     <ClInclude Include="src\game\RedBrickHooks.h">
+      <Filter>src\game</Filter>
+    </ClInclude>
+    <ClInclude Include="src\game\ScannerModeHooks.h">
       <Filter>src\game</Filter>
     </ClInclude>
     <ClInclude Include="src\game\MinimapCompass.h">
@@ -172,6 +184,9 @@
       <Filter>src\tests</Filter>
     </None>
     <None Include="src\tests\MouseCameraStateTests.cpp">
+      <Filter>src\tests</Filter>
+    </None>
+    <None Include="src\tests\ScannerModeStateTests.cpp">
       <Filter>src\tests</Filter>
     </None>
     <None Include="src\tests\RawInputLifecycleTests.cpp">
