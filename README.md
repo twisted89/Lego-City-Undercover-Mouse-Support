@@ -4,11 +4,13 @@
 ## Features
 
 - Control the camera using your mouse
+- Mouse sensitivity can be adjusted
 - Right, Left, Middle, and Side mouse buttons all function
-- Mouse sensitivity can be adjusted.
 - Toggle mouse support on/off
 - Toggle fullscreen / windowed mode.
-- Remember the state of Red Brick extras (no more setting them every game!)
+- Persistent state for Red Brick extras (no more setting them every game!)
+- The minimap now has the cardinal directions: N, S, E, W
+- The minimap can be toggled to lock it into a "North is always up" state
 
 
 ## Installation
