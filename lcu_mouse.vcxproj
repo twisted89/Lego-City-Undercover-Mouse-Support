@@ -172,6 +172,8 @@
     <ClCompile Include="src\game\MinimapHooks.cpp" />
     <ClCompile Include="src\game\MouseDisguiseWheelHooks.cpp" />
     <ClCompile Include="src\game\ScannerModeHooks.cpp" />
+    <ClCompile Include="src\game\FreeRunTimerState.cpp" />
+    <ClCompile Include="src\game\FreeRunTimerHooks.cpp" />
     <ClCompile Include="src\steam_proxy\ProxyLoader.cpp" />
     <ClCompile Include="src\camera\MouseCameraState.cpp" />
     <ClCompile Include="src\camera\ScannerModeState.cpp" />
@@ -205,6 +207,8 @@
     <ClInclude Include="src\game\MinimapCompass.h" />
     <ClInclude Include="src\game\MinimapHooks.h" />
     <ClInclude Include="src\game\MouseDisguiseWheelHooks.h" />
+    <ClInclude Include="src\game\FreeRunTimerState.h" />
+    <ClInclude Include="src\game\FreeRunTimerHooks.h" />
     <ClInclude Include="src\camera\Vector3.h" />
     <ClInclude Include="src\steam_proxy\Proxy.h" />
     <ClInclude Include="src\steam_proxy\ProxyLoader.h" />
@@ -221,6 +225,9 @@
     <None Include="src\tests\HookStartupTests.cpp" />
     <None Include="src\tests\MouseCameraStateTests.cpp" />
     <None Include="src\tests\ScannerModeStateTests.cpp" />
+    <None Include="src\tests\FreeRunTimerStateTests.cpp" />
+    <None Include="src\tests\FreeRunTimerHooksTests.cpp" />
+    <None Include="src\tests\FreeRunTimerNativeTests.cpp" />
     <None Include="src\tests\RawInputLifecycleTests.cpp" />
     <None Include="src\tests\SettingsTests.cpp" />
     <None Include="src\tests\MinimapCompassTests.cpp" />

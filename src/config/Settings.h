@@ -11,6 +11,8 @@ namespace lcu_config
 	constexpr unsigned short DefaultMinimapNorthUpToggleKey = 0x79;
 	constexpr float DefaultSensitivity = 0.003f;
 	constexpr float DefaultWindowScale = 0.80f;
+	constexpr float DefaultFreeRunTimeMultiplier = 1.0f;
+	constexpr float MaximumFreeRunTimeMultiplier = 10.0f;
 	constexpr int DefaultWindowWidth = 1280;
 	constexpr int DefaultWindowHeight = 720;
 	constexpr float SensitivityAdjustmentStep = 0.001f;
@@ -48,6 +50,7 @@ namespace lcu_config
 		float mouseDisguiseWheelSensitivity = 1.0f;
 		float mouseDisguiseWheelDeadZone = DefaultMouseDisguiseWheelDeadZone;
 		float mouseDisguiseWheelHysteresisDegrees = 5.0f;
+		float freeRunTimeMultiplier = DefaultFreeRunTimeMultiplier;
 	};
 
 	bool ParseKeyboardKey(const std::string& value, unsigned short& virtualKey);

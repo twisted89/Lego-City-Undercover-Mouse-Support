@@ -8,7 +8,7 @@ distributed under [GPL-3.0](../LICENSE).
 Only executable version **1.0.0.15609011**, running as an x64 process, is
 supported. Build the Visual Studio C++ project with MSVC.
 
-This overview describes the project as of November 21, 2026. Use the checked-out
+This overview describes the project as of December 15, 2026. Use the checked-out
 source and tests to resolve differences with older investigation notes.
 
 ## Documentation
@@ -21,6 +21,7 @@ source and tests to resolve differences with older investigation notes.
 | [Camera guide](mousework-human.md) | Plain-language explanation of the ferry and input fixes |
 | [Camera investigation](mousework.md) | Technical evidence, historical hashes, and live test results |
 | [Startup investigation](release-startup-analysis.md) | v1.0.0 packaging failure, v1.0.1 changes, and verification |
+| [Free Run timer](free-run-time-multiplier.md) | Native Parkour script/timer evidence, multiplier design, unlimited mode, RVAs, and tests |
 | [Third-party notices](THIRD-PARTY-NOTICES.txt) | Dependency licenses and attribution |
 | [Proxy directory note](proxy-README.txt) | Where the game's original DLL belongs |
 
@@ -45,6 +46,7 @@ Windows input and hook code so they can be tested without the game.
 | Toggle/focus state, mode gate, orbit rebasing, and rotation | [MouseCameraState.cpp](../src/camera/MouseCameraState.cpp) |
 | Raw mouse registration and messages | [RawInput.cpp](../src/input/RawInput.cpp) |
 | INI defaults, parsing, and validation | [Settings.cpp](../src/config/Settings.cpp) |
+| Free Run timer state and native hooks | [FreeRunTimerState.cpp](../src/game/FreeRunTimerState.cpp), [FreeRunTimerHooks.cpp](../src/game/FreeRunTimerHooks.cpp) |
 | Backend loading and export forwarding | [steam_proxy/](../src/steam_proxy/) |
 | Standalone regression tests | [tests/](../src/tests/) |
 | Build, test, install, and packaging scripts | [scripts/](../scripts/) |
@@ -98,12 +100,19 @@ mode=scale
 window_scale=0.8
 window_width=1280
 window_height=720
+
+[freerun]
+FreeRunTimeMultiplier=1.0
 ```
 
 `scale` uses a fraction of the largest correctly proportioned client area
 that fits the monitor work area. `fixed` uses client-area pixel dimensions.
 Invalid settings fall back to defaults; see
 [Settings.cpp](../src/config/Settings.cpp) for the exact validation rules.
+
+The Free Run multiplier accepts finite values from `0` through `10`. It scales
+only internal `_Parkour` side missions. Zero hides the timer and prevents the
+script timeout without bypassing icons, the finish trigger, or normal rewards.
 
 Toggle keys accept friendly names, a single character, or a decimal/hex Windows
 virtual-key code. Mouse-button codes are rejected for the toggles. Holding a

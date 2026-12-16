@@ -22,6 +22,10 @@ Invoke-Checked cl.exe ($common + @('/WX','src/tests/MouseCameraStateTests.cpp','
 Invoke-Checked './Release/obj/MouseCameraStateTests.exe' @()
 Invoke-Checked cl.exe ($common + @('/WX','src/tests/ScannerModeStateTests.cpp','src/camera/ScannerModeState.cpp','/Fe:Release/obj/ScannerModeStateTests.exe'))
 Invoke-Checked './Release/obj/ScannerModeStateTests.exe' @()
+Invoke-Checked cl.exe ($common + @('/WX','src/tests/FreeRunTimerStateTests.cpp','src/game/FreeRunTimerState.cpp','/Fe:Release/obj/FreeRunTimerStateTests.exe'))
+Invoke-Checked './Release/obj/FreeRunTimerStateTests.exe' @()
+Invoke-Checked cl.exe ($common + @('/WX','/Isrc/third_party/minhook','src/tests/FreeRunTimerHooksTests.cpp','src/game/FreeRunTimerState.cpp','/Fe:Release/obj/FreeRunTimerHooksTests.exe'))
+Invoke-Checked './Release/obj/FreeRunTimerHooksTests.exe' @()
 Invoke-Checked cl.exe ($common + @('src/tests/RawInputLifecycleTests.cpp','src/input/RawInput.cpp','Setupapi.lib','User32.lib','/Fe:Release/obj/RawInputLifecycleTests.exe'))
 Invoke-Checked './Release/obj/RawInputLifecycleTests.exe' @()
 Invoke-Checked cl.exe ($common + @('/WX','/Isrc/third_party/mini','src/tests/SettingsTests.cpp','src/config/Settings.cpp','/Fe:Release/obj/SettingsTests.exe'))
@@ -38,6 +42,12 @@ if ($GameFolder)
 		'Release/obj/hook.obj', 'Release/obj/buffer.obj', 'Release/obj/trampoline.obj', 'Release/obj/hde64.obj',
 		'/Fe:Release/obj/MouseDisguiseWheelNativeTests.exe', '/link', '/LTCG'))
 	Invoke-Checked './Release/obj/MouseDisguiseWheelNativeTests.exe' @($gameExecutable)
+	Invoke-Checked cl.exe ($common + @('/WX', '/Isrc/game', '/Isrc/third_party/minhook',
+		'src/tests/FreeRunTimerNativeTests.cpp', 'Release/obj/FreeRunTimerHooks.obj',
+		'Release/obj/FreeRunTimerState.obj', 'Release/obj/hook.obj', 'Release/obj/buffer.obj',
+		'Release/obj/trampoline.obj', 'Release/obj/hde64.obj',
+		'/Fe:Release/obj/FreeRunTimerNativeTests.exe', '/link', '/LTCG'))
+	Invoke-Checked './Release/obj/FreeRunTimerNativeTests.exe' @($gameExecutable)
 }
 Invoke-Checked cl.exe ($common + @('/WX','src/tests/RedBrickPreferencesTests.cpp','src/config/RedBrickPreferences.cpp','/Fe:Release/obj/RedBrickPreferencesTests.exe'))
 Invoke-Checked './Release/obj/RedBrickPreferencesTests.exe' @("Release/obj/red-brick-test-$([guid]::NewGuid()).ini")

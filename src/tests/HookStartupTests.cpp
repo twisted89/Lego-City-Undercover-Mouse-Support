@@ -8,7 +8,9 @@
 namespace
 {
 	std::string scenario;
-	constexpr int CoreHookCount = 4;
+	// Camera/window (2), modal scanner (2), and Free Run timer (7) hooks are one
+	// atomic startup transaction. Red Brick hooks remain optional after layout checks.
+	constexpr int CoreHookCount = 11;
 	int createdHooks = 0;
 	int enableCalls = 0;
 	int activeHooks = 0;
@@ -211,7 +213,9 @@ extern "C" MH_STATUS WINAPI MH_CreateHook(LPVOID target, LPVOID detour, LPVOID* 
 	if ((scenario == "create-first-failure" && createdHooks == 1) ||
 		(scenario == "create-second-failure" && createdHooks == 2) ||
 		(scenario == "create-third-failure" && createdHooks == 3) ||
-		(scenario == "create-fourth-failure" && createdHooks == 4))
+		(scenario == "create-fourth-failure" && createdHooks == 4) ||
+		(scenario == "create-fifth-failure" && createdHooks == 5) ||
+		(scenario == "create-eleventh-failure" && createdHooks == 11))
 	{
 		return MH_ERROR_UNSUPPORTED_FUNCTION;
 	}
@@ -221,7 +225,7 @@ extern "C" MH_STATUS WINAPI MH_CreateHook(LPVOID target, LPVOID detour, LPVOID* 
 
 extern "C" MH_STATUS WINAPI MH_EnableHook(LPVOID target)
 {
-	Check(createdHooks == CoreHookCount, "all four core hooks must be created before enabling any");
+	Check(createdHooks == CoreHookCount, "all core hooks must be created before enabling any");
 	Check(enableCalls < CoreHookCount && target == hookTargets[enableCalls],
 		"core hooks must be enabled in their creation order");
 	++enableCalls;
@@ -230,7 +234,9 @@ extern "C" MH_STATUS WINAPI MH_EnableHook(LPVOID target)
 			scenario == "startup-log-failure" || scenario == "rollback-failure" ||
 			scenario == "rollback-log-failure")) ||
 		(scenario == "enable-third-failure" && enableCalls == 3) ||
-		(scenario == "enable-fourth-failure" && enableCalls == 4))
+		(scenario == "enable-fourth-failure" && enableCalls == 4) ||
+		(scenario == "enable-fifth-failure" && enableCalls == 5) ||
+		(scenario == "enable-eleventh-failure" && enableCalls == 11))
 	{
 		return MH_ERROR_MEMORY_PROTECT;
 	}
@@ -277,7 +283,12 @@ int main(int argc, char** argv)
 		if (successfulAttach)
 		{
 			Check(activeHooks == CoreHookCount && minHookInitialized && modInitialized,
-				"successful attach must own all four enabled core hooks");
+				"successful attach must own every enabled core hook");
+			mINI::INIFile generatedConfig("lcu.ini");
+			mINI::INIStructure generatedIni;
+			Check(generatedConfig.read(generatedIni) && generatedIni.has("freerun") &&
+				generatedIni.get("freerun").get("FreeRunTimeMultiplier") == "1.0",
+				"first launch must document the default Free Run multiplier in lcu.ini");
 			if (scenario == "modal-scanner-lifecycle")
 			{
 				CheckModalScannerLifecycle();

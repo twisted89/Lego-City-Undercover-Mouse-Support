@@ -95,7 +95,12 @@ $rejected = $false
 try { & (Join-Path $package 'Install.ps1') -GameFolder $broken -Edition Steam } catch { $rejected = $true }
 if (!$rejected -or (Test-Path (Join-Path $broken 'proxy'))) { throw 'Installer failed to reject a missing original without changing layout.' }
 # Unsupported executable must be rejected without creating a backend.
-Copy-Item (Join-Path $PSHOME 'powershell.exe') (Join-Path $broken 'LEGOLCUR_DX11.exe') -Force
+# The current host is a convenient valid PE with the wrong game version. Resolve
+# the process path instead of assuming $PSHOME contains Windows PowerShell's
+# powershell.exe; packaged PowerShell 7 installations expose pwsh.exe instead.
+$unsupportedExecutable = (Get-Process -Id $PID).Path
+if (!(Test-Path -LiteralPath $unsupportedExecutable)) { throw 'Cannot locate the PowerShell host used for the unsupported-game fixture.' }
+Copy-Item -LiteralPath $unsupportedExecutable -Destination (Join-Path $broken 'LEGOLCUR_DX11.exe') -Force
 $rejected = $false
 try { & (Join-Path $package 'Install.ps1') -GameFolder $broken -Edition Steam } catch { $rejected = $true }
 if (!$rejected -or (Test-Path (Join-Path $broken 'proxy'))) { throw 'Installer failed to reject an unsupported executable.' }

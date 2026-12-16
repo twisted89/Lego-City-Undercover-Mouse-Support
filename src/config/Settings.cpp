@@ -329,6 +329,15 @@ namespace lcu_config
 				settings.sensitivity = parsedSensitivity;
 			}
 		}
+		if (ini.has("freerun"))
+		{
+			const auto freeRun = ini.get("freerun");
+			// Zero is intentionally part of the accepted range: the timer hooks
+			// interpret it as unlimited time instead of passing zero to the game.
+			settings.freeRunTimeMultiplier = ReadFloat(
+				freeRun.get("FreeRunTimeMultiplier"), DefaultFreeRunTimeMultiplier,
+				0.0f, MaximumFreeRunTimeMultiplier);
+		}
 
 		if (!ini.has("window"))
 		{

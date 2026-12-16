@@ -33,7 +33,9 @@ foreach ($folder in @('src','scripts'))
 		$files['source/' + $relative] = $_.FullName
 	}
 }
-foreach ($file in @('lcu_mouse.vcxproj','lcu_mouse.vcxproj.filters','LICENSE','README.md','AGENTS.md','docs/INSTALL.md','docs/THIRD-PARTY-NOTICES.txt','docs/proxy-README.txt','docs/release-startup-analysis.md','docs/Agent_HANDOFF.md','docs/mousework.md','docs/mousework-human.md','docs/red-brick-persistence.md')) { $files['source/' + $file] = Join-Path $repo $file }
+# Include the evidence and release notes needed to audit every fixed-RVA feature
+# shipped in this binary; these files are part of the corresponding source.
+foreach ($file in @('lcu_mouse.vcxproj','lcu_mouse.vcxproj.filters','LICENSE','README.md','AGENTS.md','docs/INSTALL.md','docs/THIRD-PARTY-NOTICES.txt','docs/proxy-README.txt','docs/release-startup-analysis.md','docs/Agent_HANDOFF.md','docs/mousework.md','docs/mousework-human.md','docs/red-brick-persistence.md','docs/project-context.md','docs/scanning-mouse-support.md','docs/free-run-time-multiplier.md','docs/v1.0.5-release-notes.md','docs/v1.0.6-release-notes.md')) { $files['source/' + $file] = Join-Path $repo $file }
 foreach ($file in @('docs/mouse-disguise-wheel.md', 'docs/superpowers/specs/2026-12-11-mouse-disguise-wheel-design.md'))
 {
 	$files['source/' + $file] = Join-Path $repo $file

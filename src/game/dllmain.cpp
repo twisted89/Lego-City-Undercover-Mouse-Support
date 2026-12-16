@@ -14,6 +14,7 @@
 #include "Settings.h"
 #include "RedBrickHooks.h"
 #include "ScannerModeHooks.h"
+#include "FreeRunTimerHooks.h"
 #include "MinimapHooks.h"
 #include "MouseDisguiseWheelHooks.h"
 #include "ini.h"
@@ -842,6 +843,12 @@ static constexpr char DisguiseWheelConfigTemplate[] =
 	"MouseDisguiseWheelDeadZone=24\n"
 	"MouseDisguiseWheelHysteresisDegrees=5\n";
 
+static constexpr char FreeRunConfigTemplate[] =
+	"[freerun]\n"
+	"; Scale Free Run starting time and time-icon awards from 0 through 10.\n"
+	"; Zero means unlimited time; the countdown and low-time ticking are hidden.\n"
+	"FreeRunTimeMultiplier=1.0\n";
+
 
 
 static bool AppendMissingConfigSections(const mINI::INIStructure& ini)
@@ -852,7 +859,9 @@ static bool AppendMissingConfigSections(const mINI::INIStructure& ini)
 	const bool needsWindowSection = !ini.has("window");
 	const bool needsMinimapSection = !ini.has("minimap");
 	const bool needsDisguiseWheelSection = !ini.has("disguisewheel");
-	if (!needsMouseSection && !needsWindowSection && !needsMinimapSection && !needsDisguiseWheelSection)
+	const bool needsFreeRunSection = !ini.has("freerun");
+	if (!needsMouseSection && !needsWindowSection && !needsMinimapSection &&
+		!needsDisguiseWheelSection && !needsFreeRunSection)
 	{
 		return true;
 	}
@@ -880,6 +889,10 @@ static bool AppendMissingConfigSections(const mINI::INIStructure& ini)
 	if (needsDisguiseWheelSection)
 	{
 		configFile << "\n" << DisguiseWheelConfigTemplate;
+	}
+	if (needsFreeRunSection)
+	{
+		configFile << "\n" << FreeRunConfigTemplate;
 	}
 	configFile.flush();
 	if (!configFile.good())
@@ -924,7 +937,8 @@ static bool EnsureConfigFile()
 	}
 
 	newFile << ConfigHeaderTemplate << "\n" << MouseConfigTemplate << "\n" <<
-		WindowConfigTemplate << "\n" << MinimapConfigTemplate << "\n" << DisguiseWheelConfigTemplate;
+		WindowConfigTemplate << "\n" << MinimapConfigTemplate << "\n" <<
+		DisguiseWheelConfigTemplate << "\n" << FreeRunConfigTemplate;
 	newFile.flush();
 	if (!newFile.good())
 	{
@@ -1138,6 +1152,7 @@ namespace
 			minHookInitialized = false;
 			lcu_red_bricks::ReleaseHooks();
 			lcu_scanner::ReleaseHooks();
+			lcu_free_run::ReleaseHooks();
 			lcu_minimap::ReleaseHooks();
 			lcu_disguise_wheel::ReleaseHooks();
 		}
@@ -1292,6 +1307,11 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD reason, LPVOID reserved)
 				}
 				if (status == MH_OK)
 				{
+					status = lcu_free_run::PrepareHooks(moduleBase,
+						configSettings.freeRunTimeMultiplier);
+				}
+				if (status == MH_OK)
+				{
 					status = lcu_red_bricks::PrepareHooks(moduleBase, modDirectory);
 				}
 				// Create every hook before enabling any. Roll back on partial initialization.
@@ -1306,6 +1326,10 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD reason, LPVOID reserved)
 				if (status == MH_OK)
 				{
 					status = lcu_scanner::EnableHooks();
+				}
+				if (status == MH_OK)
+				{
+					status = lcu_free_run::EnableHooks();
 				}
 				if (status == MH_OK)
 				{

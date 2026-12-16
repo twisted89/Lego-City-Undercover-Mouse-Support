@@ -30,6 +30,30 @@ namespace
 int main()
 {
 	using namespace lcu_config;
+	const auto freeRunDefaults = LoadSettings({});
+	CheckNear(freeRunDefaults.freeRunTimeMultiplier, 1.0f,
+		"Free Run time multiplier defaults to native timing");
+	mINI::INIStructure freeRunIni;
+	freeRunIni["freerun"]["FreeRunTimeMultiplier"] = "0";
+	CheckNear(LoadSettings(freeRunIni).freeRunTimeMultiplier, 0.0f,
+		"zero selects unlimited Free Run time");
+	freeRunIni["freerun"]["FreeRunTimeMultiplier"] = "2.5";
+	CheckNear(LoadSettings(freeRunIni).freeRunTimeMultiplier, 2.5f,
+		"fractional Free Run time multipliers are preserved");
+	freeRunIni["freerun"]["FreeRunTimeMultiplier"] = "10";
+	CheckNear(LoadSettings(freeRunIni).freeRunTimeMultiplier, 10.0f,
+		"the inclusive maximum Free Run time multiplier is accepted");
+	const char* invalidFreeRunMultipliers[] =
+	{
+		"-0.01", "10.01", "nan", "inf", "not-a-number", "2.5junk"
+	};
+	for (const char* value : invalidFreeRunMultipliers)
+	{
+		freeRunIni["freerun"]["FreeRunTimeMultiplier"] = value;
+		CheckNear(LoadSettings(freeRunIni).freeRunTimeMultiplier, 1.0f,
+			"invalid Free Run time multipliers fall back to native timing");
+	}
+
 	const auto wheelDefaults = LoadSettings({});
 	Check(wheelDefaults.mouseDisguiseWheelEnabled, "mouse disguise wheel is enabled by default");
 	Check(wheelDefaults.mouseDisguiseWheelButton == DisguiseWheelButton::Middle, "middle mouse opens the wheel by default");

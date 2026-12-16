@@ -69,6 +69,12 @@
     <ClCompile Include="src\game\ScannerModeHooks.cpp">
       <Filter>src\game</Filter>
     </ClCompile>
+    <ClCompile Include="src\game\FreeRunTimerState.cpp">
+      <Filter>src\game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\game\FreeRunTimerHooks.cpp">
+      <Filter>src\game</Filter>
+    </ClCompile>
     <ClCompile Include="src\steam_proxy\ProxyLoader.cpp">
       <Filter>src\steam_proxy</Filter>
     </ClCompile>
@@ -120,6 +126,12 @@
       <Filter>src\game</Filter>
     </ClInclude>
     <ClInclude Include="src\game\MouseDisguiseWheelHooks.h">
+      <Filter>src\game</Filter>
+    </ClInclude>
+    <ClInclude Include="src\game\FreeRunTimerState.h">
+      <Filter>src\game</Filter>
+    </ClInclude>
+    <ClInclude Include="src\game\FreeRunTimerHooks.h">
       <Filter>src\game</Filter>
     </ClInclude>
     <ClInclude Include="src\camera\Vector3.h">
@@ -187,6 +199,15 @@
       <Filter>src\tests</Filter>
     </None>
     <None Include="src\tests\ScannerModeStateTests.cpp">
+      <Filter>src\tests</Filter>
+    </None>
+    <None Include="src\tests\FreeRunTimerStateTests.cpp">
+      <Filter>src\tests</Filter>
+    </None>
+    <None Include="src\tests\FreeRunTimerHooksTests.cpp">
+      <Filter>src\tests</Filter>
+    </None>
+    <None Include="src\tests\FreeRunTimerNativeTests.cpp">
       <Filter>src\tests</Filter>
     </None>
     <None Include="src\tests\RawInputLifecycleTests.cpp">
